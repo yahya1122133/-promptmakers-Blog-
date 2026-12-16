@@ -55,6 +55,8 @@ for tag,name in [('prompt-engineering','Prompt engineering'),('chatgpt','ChatGPT
  items=[p for p in posts if tag in p['tags'] or tag=='ai-tools' and p['topic']=='AI tools' or tag=='prompt-engineering' and p['topic']=='Technique']
  write('/blog/category/'+tag+'/',name+' guides','Browse our '+name+' examples and tutorials.','<h1>'+name+'</h1>'+grid(items))
 (root/'search-data.json').write_text(json.dumps([{k:v for k,v in p.items() if k in ['title','description','url','tags','date']} for p in posts]))
+import resources
+resources.generate(write,posts,root)
 paths=sorted('/'+f.relative_to(root).as_posix()[:-10] for f in root.rglob('index.html') if 'noindex' not in f.read_text().lower())
 (root/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+domain+path+'</loc></url>' for path in paths)+'</urlset>')
 (root/'rss.xml').write_text('<rss version="2.0"><channel><title>Promptmakers</title><link>'+domain+'/</link><description>Practical AI guides</description>'+''.join('<item><title>'+esc(p['title'])+'</title><link>'+domain+p['url']+'</link><guid>'+domain+p['url']+'</guid><description>'+esc(p['description'])+'</description><pubDate>'+email.utils.formatdate(datetime.datetime.fromisoformat(p['date']+'T08:00:00+00:00').timestamp(),usegmt=True)+'</pubDate></item>' for p in posts)+'</channel></rss>')

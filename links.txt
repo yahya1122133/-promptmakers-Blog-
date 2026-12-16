@@ -1,0 +1,23 @@
+Writing and research|ChatGPT|Draft, revise and compare responses|https://chatgpt.com/
+Writing and research|Claude|Review documents and edit prose|https://claude.com/product/overview
+Writing and research|Gemini|Work with text and files|https://gemini.google.com/
+Writing and research|NotebookLM|Explore a collection of sources|https://notebooklm.google.com/
+Image and video|Adobe Firefly|Generate images and motion|https://www.adobe.com/products/firefly.html
+Image and video|Canva|Arrange graphics and social posts|https://www.canva.com/
+Image and video|Runway|Create short video shots|https://runwayml.com/
+Image and video|CapCut|Edit short videos and captions|https://www.capcut.com/
+Image and video|Higgsfield|Explore cinematic camera movement|https://higgsfield.ai/
+Audio|ElevenLabs|Produce narration|https://elevenlabs.io/
+Audio|Descript|Edit recordings through transcripts|https://www.descript.com/
+Audio|Suno|Sketch musical ideas|https://suno.com/
+Automation|Zapier|Connect apps with triggers and actions|https://zapier.com/
+Automation|Make|Map a visual workflow|https://www.make.com/
+Automation|n8n|Build multi-step automations|https://n8n.io/
+Development|GitHub Copilot|Assist with code and reviews|https://github.com/features/copilot
+Development|Supabase|Build database-backed applications|https://supabase.com/
+Development|Netlify|Preview and deploy web projects|https://www.netlify.com/
+Video tutorials|ChatGPT 101|OpenAI Academy · Getting started|https://academy.openai.com/public/clubs/work-users-ynjqu/videos/chatgpt-101-a-guide-to-your-ai-superassistant-recording
+Video tutorials|Power prompting|OpenAI Academy · Refine a brief|https://academy.openai.com/en/public/clubs/news-organizations-b9osl/videos/power-prompting-2026-07-07
+Community|OpenAI Developer Community|Discuss API and development questions|https://community.openai.com/
+Community|n8n Community|Ask about automating workflows|https://community.n8n.io/
+Community|Make Community|Explore scenarios and integrations|https://community.make.com/

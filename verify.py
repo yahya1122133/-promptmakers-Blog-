@@ -35,3 +35,27 @@ with sync_playwright() as pw:
     if width>900:p.reload();p.screenshot(path='/tmp/home.png')
    if 'business-prompts' in path:assert p.locator('aside').count()==50
  print(len(posts),'posts passed')
+ for width in [360,1366]:
+  p.set_viewport_size({'width':width,'height':800})
+  for path in ['/resources/','/guides/','/resources/templates/','/cheat-sheets/']:
+   assert p.goto(base+path).status==200
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),path
+   for u in p.locator('a[href^="/"]').evaluate_all('ls=>ls.map(x=>x.getAttribute("href"))'):
+    assert Path('public'+u.split('#')[0]).exists(),u
+   if path=='/guides/':
+    assert p.locator('details').count()==50
+    p.goto(base+path+'#video-generation')
+    p.wait_for_selector('details[open]')
+    p.locator('details[open] button').click()
+    assert '9:16' in p.evaluate('navigator.clipboard.readText()')
+   if path=='/resources/templates/':
+    print('prompts',p.locator('aside').count())
+    p.fill('#find','walnut')
+    p.fill('#find','9:16')
+    assert p.locator('aside:visible').count()
+   if path=='/resources/':
+    p.fill('#find','zapier')
+    assert p.locator('.unit:visible').count()==1
+   if path=='/cheat-sheets/':
+    assert p.locator('a[download]').count()==6
+ print('resources passed')
