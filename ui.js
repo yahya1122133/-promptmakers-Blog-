@@ -27,3 +27,9 @@ const tag=new URLSearchParams(location.search).get('tag')
 if(tag&&document.querySelector('.card[data-text*="'+CSS.escape(tag.toLowerCase())+'"]'))q.value=tag
 filter()
 }
+document.addEventListener('click',event=>{
+ const a=event.target.closest('a')
+ if(!a || typeof window.gtag!=='function')return
+ const action=a.hostname==='promptmakers.app'?'promptmakers_app_click':a.hasAttribute('download')?'resource_download':null
+ if(action)window.gtag('event',action,{source_path:location.pathname,target_path:a.pathname})
+})

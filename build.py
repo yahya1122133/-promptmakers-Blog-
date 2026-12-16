@@ -8,13 +8,13 @@ domain='https://blog.promptmakers.app'
 old=json.loads((root/'search-data.json').read_text())
 pics='ai-prompts-hero ai-tools-comparison-2025 chatgpt-business-prompts ai-agents-guide advanced-prompt-techniques ai-prompts-hero prompt-engineering-basics clear-framework prompt-templates ai-model-comparison'.split()
 posts=[]
-for f in sorted(Path('posts').glob('*.md')):
+for f in sorted(Path('posts').glob('*.md'), key=lambda f:(len(f.stem), f.stem), reverse=True):
  meta,title,*body=f.read_text().splitlines()
  slug,topic,date=meta.split('|')
  assert re.fullmatch('[a-z0-9-]+',slug)
  url='/blog/'+slug+'/'
  tags=next((x['tags'] for x in old if x['url'].rstrip('/')==url[:-1]),['chatgpt',topic.lower()])
- pic=pics[int(f.stem)-1] if f.stem.isdigit() and 1<=int(f.stem)<=10 else pics[0]
+ pic=pics[int(f.stem)-1] if f.stem.isdigit() and 1<=int(f.stem)<=10 else ('chatgpt-business-prompts' if slug=='site-visit-customer-update' else pics[0])
  posts.append(dict(title=title[2:],url=url,topic=topic,date=date,tags=tags,description=body[0],body=body,pic='/images/'+pic+'.webp'))
 posts.sort(key=lambda x:x['date'],reverse=True)
 assert len({p['url'] for p in posts})==len(posts)
@@ -27,7 +27,11 @@ def write(url,title,desc,body,p=None):
  full=domain+url
  image=domain+(p or posts[0])['pic']
  schema={'@context':'https://schema.org','@type':'BlogPosting' if p else 'CollectionPage','url':full,'headline':title,'description':desc,'image':image}
- if p:schema.update(datePublished=p['date'],dateModified=max(p['date'],'2026-12-16'),publisher={'@type':'Organization','name':'Promptmakers'})
+ if url in ['/authors/','/about/']:schema['@type']='AboutPage'
+ if p:
+  schema.update(author={'@type':'Organization','name':'Promptmakers','url':domain+'/authors/'},mainEntityOfPage=full,articleSection=p['topic'])
+  schema['breadcrumb']={'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i,'name':name,'item':domain+path} for i,(name,path) in enumerate([('Home','/'),('Guides','/blog/'),(title,url)],1)]}
+  schema.update(datePublished=p['date'],dateModified=max(p['date'],'2026-12-16'),publisher={'@type':'Organization','name':'Promptmakers'})
  page=f'''<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Promptmakers</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{full}"><meta property="og:title" content="{esc(title)}"><meta property="og:image" content="{image}"><meta property="og:url" content="{full}"><meta property="og:description" content="{esc(desc)}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" href="/favicon.ico"><script type="application/ld+json">{json.dumps(schema).replace('<',r'LESSSIGN')}</script><style>{css}</style>{analytics}<body>{nav}<main>{body}</main>{foot}<script>{js}</script></body></html>'''
  dest=root/url.strip('/')
  dest.mkdir(exist_ok=True,parents=True)
@@ -44,7 +48,7 @@ def card(p):
 def grid(items):return '<div class="grid">'+''.join(map(card,items))+'</div>'
 for i,p in enumerate(posts):
  related=sorted([x for x in posts if x!=p],key=lambda x:x['topic']!=p['topic'])[:3]
- body=f'''<article><a href="/blog/">← All guides</a><h1>{esc(p['title'])}</h1><small>{p['topic']} · Updated {max(p['date'],'2026-12-16')}</small><hr>{''.join(map(render,p['body']))}<a class="btn" href="https://promptmakers.app/">Try your prompt in Promptmakers ↗</a></article><h2>Read next</h2>'''+grid(related)
+ body=f'''<article><a href="/">Home</a> / <a href="/blog/">Guides</a> / {esc(p["topic"])}<h1>{esc(p['title'])}</h1><small>By <a href="/authors/">Promptmakers</a> · Updated {max(p['date'],'2026-12-16')}</small><hr>{''.join(map(render,p['body']))}<a class="btn" href="https://promptmakers.app/">Try your prompt in Promptmakers ↗</a></article><h2>Read next</h2>'''+grid(related)
  write(p['url'],p['title'],p['description'],body,p)
 filters='<div class="row">'+''.join(f'<button data-filter="{t}">{t}</button>' for t in ['All',*sorted(set(p['topic'] for p in posts))])+'<input id="query" type="search" aria-label="Search guides" placeholder="Search guides…"></div><p id="empty" hidden>No matches. Try All or a shorter search.</p>'
 hero='''<div class="hero"><div><small>Promptmakers / Field guides</small><h1>Better prompts.<br><em>Useful answers.</em></h1><p>Write a customer update, plan a shoot or compare AI tools. Start with a prompt you can copy and an example you can check.</p><a class="btn" href="#library">Explore the guides ↓</a></div><div class="feature"><small>Featured prompt · Business</small><p>Turn [job notes] into a friendly customer text under 65 words. Start with the result. Separate completed work from next steps. Leave out tentative dates and list them privately for me to check.</p><button data-copy>Copy prompt</button> &nbsp; <a href="/blog/site-visit-customer-update/">See example →</a></div></div>'''
@@ -57,6 +61,9 @@ for tag,name in [('prompt-engineering','Prompt engineering'),('chatgpt','ChatGPT
 (root/'search-data.json').write_text(json.dumps([{k:v for k,v in p.items() if k in ['title','description','url','tags','date']} for p in posts]))
 import resources
 resources.generate(write,posts,root)
+write('/authors/','How Promptmakers writes its guides','How we create AI tutorials, label examples and handle corrections.', '''<article><h1>How we write our guides</h1><p>Promptmakers publishes practical AI tutorials for small businesses and creators. The Promptmakers byline is an organisational credit.</p><h2>How AI is used</h2><p>AI assists with topic research, drafting, formatting and publishing. Sample outputs illustrate an approach. They are not independent product tests unless the article describes how the test was run.</p><h2>Check a result yourself</h2><p>Replace the bracketed text in a prompt with non-sensitive details. Compare the result with the original facts. Features and account limits can change, so check the linked documentation before buying a tool.</p><h2>Corrections</h2><p>Use the <a href="/contact/">contact page</a> to share the article URL, the passage in question and a source or reproducible example.</p></article>''')
+write('/topics/prompt-engineering/','Prompt engineering learning path','Learn prompt writing through templates, examples and practical tests.', '''<article><h1>Learn prompt engineering</h1><h2>1. Write a brief</h2><p>Start with the <a href="/guides/#prompt-engineering-basics">first exercise</a>. Identify the reader and choose one outcome.</p><h2>2. Reuse what works</h2><p>Choose a <a href="/resources/templates/">template</a> and test it on two records, including one with missing information.</p><h2>3. Compare results</h2><p>Use the <a href="/blog/chatgpt-vs-gemini-vs-claude/">model comparison exercise</a> to check the same prompt across tools. Share a question in a <a href="/resources/#community">community forum</a>.</p></article>'''+grid([x for x in posts if x['topic']=='Technique']))
 paths=sorted('/'+f.relative_to(root).as_posix()[:-10] for f in root.rglob('index.html') if 'noindex' not in f.read_text().lower())
-(root/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+domain+path+'</loc></url>' for path in paths)+'</urlset>')
+modifications={p['url']:max('2026-12-16',p['date']) for p in posts}
+(root/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+domain+path+'</loc>'+('<lastmod>'+modifications[path]+'</lastmod>' if path in modifications else '')+'</url>' for path in paths)+'</urlset>')
 (root/'rss.xml').write_text('<rss version="2.0"><channel><title>Promptmakers</title><link>'+domain+'/</link><description>Practical AI guides</description>'+''.join('<item><title>'+esc(p['title'])+'</title><link>'+domain+p['url']+'</link><guid>'+domain+p['url']+'</guid><description>'+esc(p['description'])+'</description><pubDate>'+email.utils.formatdate(datetime.datetime.fromisoformat(p['date']+'T08:00:00+00:00').timestamp(),usegmt=True)+'</pubDate></item>' for p in posts)+'</channel></rss>')
