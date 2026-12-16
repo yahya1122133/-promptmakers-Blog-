@@ -1,0 +1,60 @@
+from pathlib import Path
+from html import escape as esc
+import json,re,shutil,datetime,email.utils
+root=Path('public')
+if root.exists(): shutil.rmtree(root)
+shutil.copytree('dist',root)
+domain='https://blog.promptmakers.app'
+old=json.loads((root/'search-data.json').read_text())
+pics='ai-prompts-hero ai-tools-comparison-2025 chatgpt-business-prompts ai-agents-guide advanced-prompt-techniques ai-prompts-hero prompt-engineering-basics clear-framework prompt-templates ai-model-comparison'.split()
+posts=[]
+for f in sorted(Path('posts').glob('*.md')):
+ meta,title,*body=f.read_text().splitlines()
+ slug,topic,date=meta.split('|')
+ assert re.fullmatch('[a-z0-9-]+',slug)
+ url='/blog/'+slug+'/'
+ tags=next((x['tags'] for x in old if x['url'].rstrip('/')==url[:-1]),['chatgpt',topic.lower()])
+ pic=pics[int(f.stem)-1] if f.stem.isdigit() and 1<=int(f.stem)<=10 else pics[0]
+ posts.append(dict(title=title[2:],url=url,topic=topic,date=date,tags=tags,description=body[0],body=body,pic='/images/'+pic+'.webp'))
+posts.sort(key=lambda x:x['date'],reverse=True)
+assert len({p['url'] for p in posts})==len(posts)
+css=Path('layout.css').read_text()
+js=Path('ui.js').read_text()
+analytics=re.search(r'<script async src="https://www.googletagmanager.*?</script>\s*<script>.*?</script>',(root/'index.html').read_text(),re.S)[0]
+nav='<nav><a class="brand" href="/"><span>ϟ</span>Promptmakers</a><a href="/blog/">Guides</a><a href="/resources/">Resources</a><a class="btn" href="https://promptmakers.app/">Open app ↗</a></nav>'
+foot='<footer>© 2026 Promptmakers <a href="/about/">About</a><a href="/authors/">Authors</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/rss.xml">RSS</a></footer>'
+def write(url,title,desc,body,p=None):
+ full=domain+url
+ image=domain+(p or posts[0])['pic']
+ schema={'@context':'https://schema.org','@type':'BlogPosting' if p else 'CollectionPage','url':full,'headline':title,'description':desc,'image':image}
+ if p:schema.update(datePublished=p['date'],dateModified=max(p['date'],'2026-12-16'),publisher={'@type':'Organization','name':'Promptmakers'})
+ page=f'''<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Promptmakers</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{full}"><meta property="og:title" content="{esc(title)}"><meta property="og:image" content="{image}"><meta property="og:url" content="{full}"><meta property="og:description" content="{esc(desc)}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" href="/favicon.ico"><script type="application/ld+json">{json.dumps(schema).replace('<',r'LESSSIGN')}</script><style>{css}</style>{analytics}<body>{nav}<main>{body}</main>{foot}<script>{js}</script></body></html>'''
+ dest=root/url.strip('/')
+ dest.mkdir(exist_ok=True,parents=True)
+ (dest/'index.html').write_text(page)
+def render(line):
+ t=esc(line)
+ if line.startswith('> '):return '<aside><p>'+t[2:]+'</p><button data-copy>Copy prompt</button></aside>'
+ for k in [2,3]:
+  if line.startswith('#'*k+' '):return f'<h{k}>{t[k+1:]}</h{k}>'
+ return '<p>'+re.sub(r'\[([^]]+)\]\((https://[^)]+)\)',r'<a href="\2">\1</a>',t)+'</p>'
+def card(p):
+ text=esc((' '.join([p['title'],*p['tags'],*p['body']])).lower())
+ return f'''<section class="card" data-topic="{p['topic']}" data-text="{text}"><a href="{p['url']}"><img loading="lazy" src="{p['pic']}" alt=""><small>{p['topic']}</small><h3>{esc(p['title'])} ↗</h3></a><p>{esc(p['description'])}</p></section>'''
+def grid(items):return '<div class="grid">'+''.join(map(card,items))+'</div>'
+for i,p in enumerate(posts):
+ related=sorted([x for x in posts if x!=p],key=lambda x:x['topic']!=p['topic'])[:3]
+ body=f'''<article><a href="/blog/">← All guides</a><h1>{esc(p['title'])}</h1><small>{p['topic']} · Updated {max(p['date'],'2026-12-16')}</small><hr>{''.join(map(render,p['body']))}<a class="btn" href="https://promptmakers.app/">Try your prompt in Promptmakers ↗</a></article><h2>Read next</h2>'''+grid(related)
+ write(p['url'],p['title'],p['description'],body,p)
+filters='<div class="row">'+''.join(f'<button data-filter="{t}">{t}</button>' for t in ['All',*sorted(set(p['topic'] for p in posts))])+'<input id="query" type="search" aria-label="Search guides" placeholder="Search guides…"></div><p id="empty" hidden>No matches. Try All or a shorter search.</p>'
+hero='''<div class="hero"><div><small>Promptmakers / Field guides</small><h1>Better prompts.<br><em>Useful answers.</em></h1><p>Write a customer update, plan a shoot or compare AI tools. Start with a prompt you can copy and an example you can check.</p><a class="btn" href="#library">Explore the guides ↓</a></div><div class="feature"><small>Featured prompt · Business</small><p>Turn [job notes] into a friendly customer text under 65 words. Start with the result. Separate completed work from next steps. Leave out tentative dates and list them privately for me to check.</p><button data-copy>Copy prompt</button> &nbsp; <a href="/blog/site-visit-customer-update/">See example →</a></div></div>'''
+form='''<form name="newsletter" method="POST" data-netlify="true" action="/thank-you.html"><h2>Get the weekly email</h2><input type="hidden" name="form-name" value="newsletter"><input type="email" name="email" required aria-label="Email address" placeholder="Email address"> <button class="btn">Subscribe</button> <a href="/privacy/">Privacy policy</a></form>'''
+for url in ['/','/blog/']:
+ write(url,'Practical AI prompts and examples' if url=='/' else 'All prompting guides','Copy practical prompts for business, writing and automation. Compare AI tools and learn from worked examples.',(hero+'<h2 id="library">Latest guides</h2>' if url=='/' else '<h1>All guides</h1>')+filters+grid(posts)+form)
+for tag,name in [('prompt-engineering','Prompt engineering'),('chatgpt','ChatGPT'),('ai-tools','AI tools')]:
+ items=[p for p in posts if tag in p['tags'] or tag=='ai-tools' and p['topic']=='AI tools' or tag=='prompt-engineering' and p['topic']=='Technique']
+ write('/blog/category/'+tag+'/',name+' guides','Browse our '+name+' examples and tutorials.','<h1>'+name+'</h1>'+grid(items))
+(root/'search-data.json').write_text(json.dumps([{k:v for k,v in p.items() if k in ['title','description','url','tags','date']} for p in posts]))
+paths=sorted('/'+f.relative_to(root).as_posix()[:-10] for f in root.rglob('index.html') if 'noindex' not in f.read_text().lower())
+(root/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+domain+path+'</loc></url>' for path in paths)+'</urlset>')
+(root/'rss.xml').write_text('<rss version="2.0"><channel><title>Promptmakers</title><link>'+domain+'/</link><description>Practical AI guides</description>'+''.join('<item><title>'+esc(p['title'])+'</title><link>'+domain+p['url']+'</link><guid>'+domain+p['url']+'</guid><description>'+esc(p['description'])+'</description><pubDate>'+email.utils.formatdate(datetime.datetime.fromisoformat(p['date']+'T08:00:00+00:00').timestamp(),usegmt=True)+'</pubDate></item>' for p in posts)+'</channel></rss>')
