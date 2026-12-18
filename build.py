@@ -8,6 +8,12 @@ domain='https://blog.promptmakers.app'
 old=json.loads((root/'search-data.json').read_text())
 pics='ai-prompts-hero ai-tools-comparison-2025 chatgpt-business-prompts ai-agents-guide advanced-prompt-techniques ai-prompts-hero prompt-engineering-basics clear-framework prompt-templates ai-model-comparison'.split()
 import prompt_tools
+featured={
+ 'compare-supplier-quotes-pdf-chatgpt-claude':('quotes18','Quote A totals £442 after delivery. Quote B totals £420 with delivery included.'),
+ 'benchmark-gpt-claude-gemini-own-data':('tests18','Two models score 80 percent but fail different cases in a five-case test.'),
+ 'ai-product-photo-background-keep-logo':('coffee18','The same 250 g coffee label against sage and peach backgrounds.'),
+ 'site-visit-customer-update':('visit18','A site checklist becomes a customer message confirming a call by Thursday at 4 pm.')
+}
 posts=[]
 for f in sorted(Path('posts').glob('*.md'), key=lambda f:(len(f.stem), f.stem), reverse=True):
  meta,title,*body=f.read_text().splitlines()
@@ -16,7 +22,8 @@ for f in sorted(Path('posts').glob('*.md'), key=lambda f:(len(f.stem), f.stem), 
  url='/blog/'+slug+'/'
  tags=next((x['tags'] for x in old if x['url'].rstrip('/')==url[:-1]),['chatgpt',topic.lower()])
  pic=pics[int(f.stem)-1] if f.stem.isdigit() and 1<=int(f.stem)<=10 else ('chatgpt-business-prompts' if slug=='site-visit-customer-update' else pics[0])
- posts.append(dict(title=title[2:],url=url,topic=topic,date=date,tags=tags,description=body[0],body=body,pic='/images/'+pic+'.webp'))
+ pic,alt=featured.get(slug,(pic,''))
+ posts.append(dict(alt=alt,title=title[2:],url=url,topic=topic,date=date,tags=tags,description=body[0],body=body,pic='/images/'+pic+'.webp'))
 posts.sort(key=lambda x:x['date'],reverse=True)
 assert len({p['url'] for p in posts})==len(posts)
 css=Path('layout.css').read_text()
@@ -47,12 +54,15 @@ def render(line):
  return '<p>'+re.sub(r'\[([^]]+)\]\((https://[^)]+)\)',r'<a href="\2">\1</a>',t)+'</p>'
 def card(p):
  text=esc((' '.join([p['title'],*p['tags'],*p['body']])).lower())
- return f'''<section class="card" data-topic="{p['topic']}" data-text="{text}"><a href="{p['url']}"><img loading="lazy" src="{p['pic']}" alt=""><small>{p['topic']}</small><h3>{esc(p['title'])} ↗</h3></a><p>{esc(p['description'])}</p></section>'''
+ return f'''<section class="card" data-topic="{p['topic']}" data-text="{text}"><a href="{p['url']}"><img loading="lazy" src="{p['pic']}" alt="{esc(p['alt'])}"><small>{p['topic']}</small><h3>{esc(p['title'])} ↗</h3></a><p>{esc(p['description'])}</p></section>'''
 def grid(items):return '<div class="grid">'+''.join(map(card,items))+'</div>'
 for i,p in enumerate(posts):
  related=sorted([x for x in posts if x!=p],key=lambda x:x['topic']!=p['topic'])[:3]
  body=f'''<article><a href="/">Home</a> / <a href="/tools/">Tools</a><a href="/blog/">Guides</a> / {esc(p["topic"])}<h1>{esc(p['title'])}</h1><small>By <a href="/authors/">Promptmakers</a> · Updated {max(p['date'],'2026-12-16')}</small><hr>{''.join(map(render,p['body']))}<a class="btn" href="https://promptmakers.app/">Try your prompt in Promptmakers ↗</a></article><h2>Read next</h2>'''+grid(related)
  tool=prompt_tools.tools[2 if 'product-photo' in p['url'] else 1 if 'mastering-prompt' in p['url'] else 0]
+ if p['alt']:
+  figure=f'<img src="{p["pic"]}" alt="{esc(p["alt"])}" width="1200" height="540" style="display:block;width:100%;height:auto;border-radius:16px;margin:18px 0">'
+  body=body.replace('<hr>',figure,1)
  body=body.replace('</article>',f'<p>Build your own brief with the free <a href="{prompt_tools.url(tool)}">{tool[1]}</a>.</p></article>')
  write(p['url'],p['title'],p['description'],body,p)
 filters='<div class="row">'+''.join(f'<button data-filter="{t}">{t}</button>' for t in ['All',*sorted(set(p['topic'] for p in posts))])+'<input id="query" type="search" aria-label="Search guides" placeholder="Search guides…"></div><p id="empty" hidden>No matches. Try All or a shorter search.</p>'
