@@ -9,6 +9,7 @@ old=json.loads((root/'search-data.json').read_text())
 pics='ai-prompts-hero ai-tools-comparison-2025 chatgpt-business-prompts ai-agents-guide advanced-prompt-techniques ai-prompts-hero prompt-engineering-basics clear-framework prompt-templates ai-model-comparison'.split()
 import prompt_tools
 featured={
+ 'bulk-ai-backgrounds-product-photos':('batch23','Three numbered orange, green and pink bottles share a blue backdrop and line up on the same peach tabletop.'),
  'compare-youtube-shorts-competitors-claude':('shorts22','Example Shorts views. Your channel averages 1,000 versus 2,000 for a rival, but leads on median views by 1,000 to 600.'),
  'keep-ai-generated-screens-on-brand':('brand21','Two coffee shop screens show white button text on orange at 2.05 to 1 contrast and dark green at 10.67 to 1.'),
  'chatgpt-business-one-seat-vs-plus':('seat20','Monthly cost for one user in US dollars. Plus costs 20, Business Standard costs 25 and keeping both costs 45.'),
