@@ -9,6 +9,7 @@ old=json.loads((root/'search-data.json').read_text())
 pics='ai-prompts-hero ai-tools-comparison-2025 chatgpt-business-prompts ai-agents-guide advanced-prompt-techniques ai-prompts-hero prompt-engineering-basics clear-framework prompt-templates ai-model-comparison'.split()
 import prompt_tools
 featured={
+ 'chatgpt-claude-pdf-chart-legend':('chart25','Return rates from October to November. Shop rises from 4% to 8% on a solid green line while Online falls from 8% to 5% on a dashed orange line.'),
  'measure-ai-share-of-voice-multiple-clients':('voice24','Three answers list A and B, then A, B and C, then no tracked brand. A earns two of five mentions, or 40 percent.'),
  'bulk-ai-backgrounds-product-photos':('batch23','Three numbered orange, green and pink bottles share a blue backdrop and line up on the same peach tabletop.'),
  'compare-youtube-shorts-competitors-claude':('shorts22','Example Shorts views. Your channel averages 1,000 versus 2,000 for a rival, but leads on median views by 1,000 to 600.'),
