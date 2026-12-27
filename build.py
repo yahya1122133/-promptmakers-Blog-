@@ -38,8 +38,8 @@ assert len({p['url'] for p in posts})==len(posts)
 css=Path('layout.css').read_text()
 js=Path('ui.js').read_text()
 analytics=re.search(r'<script async src="https://www.googletagmanager.*?</script>\s*<script>.*?</script>',(root/'index.html').read_text(),re.S)[0]
-nav='<nav><a class="brand" href="/"><span>ϟ</span>Promptmakers</a><a href="/tools/">Tools</a><a href="/blog/">Guides</a><a href="/resources/">Resources</a><a class="btn" href="https://promptmakers.app/">Open app ↗</a></nav>'
-foot='<footer>© 2026 Promptmakers <a href="/about/">About</a><a href="/authors/">Authors</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/rss.xml">RSS</a></footer>'
+nav='<nav><a class="brand" href="/"><img src="/pm-eight.png" width="36" height="36" alt="">Promptmakers</a><a href="/tools/">Tools</a><a href="/blog/">Guides</a><a href="/resources/">Resources</a><a class="btn" href="https://promptmakers.app/">Open app ↗</a></nav>'
+foot='<footer><span class="brand"><img src="/pm-eight.png" width="28" height="28" alt="">Promptmakers</span>© 2026 <a href="/about/">About</a><a href="/authors/">Authors</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/rss.xml">RSS</a></footer>'
 def write(url,title,desc,body,p=None):
  full=domain+url
  image=domain+(p or posts[0])['pic']
@@ -51,7 +51,7 @@ def write(url,title,desc,body,p=None):
   schema.update(author={'@type':'Organization','name':'Promptmakers','url':domain+'/authors/'},mainEntityOfPage=full,articleSection=p['topic'])
   schema['breadcrumb']={'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i,'name':name,'item':domain+path} for i,(name,path) in enumerate([('Home','/'),('Guides','/blog/'),(title,url)],1)]}
   schema.update(datePublished=p['date'],dateModified=max(p['date'],'2026-12-16'),publisher={'@type':'Organization','name':'Promptmakers'})
- page=f'''<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Promptmakers</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{full}"><meta property="og:title" content="{esc(title)}"><meta property="og:image" content="{image}"><meta property="og:url" content="{full}"><meta property="og:description" content="{esc(desc)}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" href="/favicon.ico"><script type="application/ld+json">{json.dumps(schema).replace('<',r'LESSSIGN')}</script><style>{css}</style>{analytics}<body>{nav}<main>{body}</main>{foot}<script>{js}</script></body></html>'''
+ page=f'''<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Promptmakers</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{full}"><meta property="og:title" content="{esc(title)}"><meta property="og:image" content="{image}"><meta property="og:url" content="{full}"><meta property="og:description" content="{esc(desc)}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" type="image/png" href="/pm-tab.png"><link rel="apple-touch-icon" href="/pm-eight.png"><meta name="theme-color" content="#153e31"><script type="application/ld+json">{json.dumps(schema).replace('<',r'LESSSIGN')}</script><style>{css}</style>{analytics}<body>{nav}<main>{body}</main>{foot}<script>{js}</script></body></html>'''
  dest=root/url.strip('/')
  dest.mkdir(exist_ok=True,parents=True)
  (dest/'index.html').write_text(page)
