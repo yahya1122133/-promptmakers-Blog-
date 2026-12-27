@@ -47,9 +47,9 @@ def generate(write,posts,root):
  html+='<div class="prompts">'+''.join(f'<section class="unit"><small>{e(g)}</small><h3>{e(t)}</h3><aside><p>{e(p)}</p><button data-copy>Copy prompt</button></aside></section>' for g,t,p in prompts)+'</div>'
  write('/resources/templates/','Prompt library','Find and copy prompts for writing, research, images, video and business tasks.',html+script)
  (root/'resources/prompts.txt').write_text('\n\n'.join(g+' / '+t+'\n'+p for g,t,p in prompts))
- html=top('Printable cheat sheets','Each one-page A4 PDF contains three exercises with prompts and checks. Download a sheet to use offline.')
+ html=top('6 free AI prompt cheat sheets (PDF)','Each one-page A4 PDF contains three exercises with prompts and checks. Download a sheet to use offline.')
  html+=grid(f'<section class="card"><small>PDF / 0{i}</small><h3>{t}</h3><p>{d}</p><a download href="/cheat-sheets/{s}.pdf">Download PDF ↓</a></section>' for i,(s,t,d,_) in enumerate(sheets,1))
- write('/cheat-sheets/','Printable cheat sheets','Six free PDF references for AI prompting, model comparison and automation.',html)
+ write('/cheat-sheets/','6 free AI prompt cheat sheets (PDF)','Download six printable PDFs with three exercises each. Practise prompt writing, compare AI answers and plan automations offline.',html)
  tools=[x for x in links if x[0] not in ('Video tutorials','Community')]
  html='<div class="intro"><small>Promptmakers / Resources</small><h1>Find a prompt.<br><em>Learn a skill.</em></h1><p>Copy a template, practise with a short lesson or take a one-page guide offline.</p><div class="row"><a class="btn" href="/resources/templates/">Browse prompts →</a><a href="#ai-tools">Tools</a><a href="#video-tutorials">Videos</a><a href="#community">Community</a></div></div>'
  html+=f'''<div class="grid"><section class="card" id="prompt-templates"><small>{len(prompts)} prompts</small><h3><a href="/resources/templates/">Prompt library →</a></h3><p>Search by task, from a customer reply to a video brief.</p><a download href="/resources/prompts.txt">Download all (.txt) ↓</a></section>
@@ -64,3 +64,4 @@ def generate(write,posts,root):
   html+=f'<h2 id="{slug(group)}">{group}</h2>'+grid(tile(g,t,d,u) for g,t,d,u in links if g==group)
  html+='<h2>Looking for something else?</h2>'+link('/contact/','Request a resource')
  write('/resources/','Free AI resources','Browse copyable prompts, short lessons, PDF cheat sheets, tools and video tutorials.',html+script)
+

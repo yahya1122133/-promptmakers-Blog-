@@ -23,6 +23,7 @@ featured={
  'ai-product-photo-background-keep-logo':('coffee18','The same 250 g coffee label against sage and peach backgrounds.'),
  'site-visit-customer-update':('visit18','A site checklist becomes a customer message confirming a call by Thursday at 4 pm.')
 }
+import sellers
 posts=[]
 for f in sorted(Path('posts').glob('*.md'), key=lambda f:(len(f.stem), f.stem), reverse=True):
  meta,title,*body=f.read_text().splitlines()
@@ -32,17 +33,18 @@ for f in sorted(Path('posts').glob('*.md'), key=lambda f:(len(f.stem), f.stem), 
  tags=next((x['tags'] for x in old if x['url'].rstrip('/')==url[:-1]),['chatgpt',topic.lower()])
  pic=pics[int(f.stem)-1] if f.stem.isdigit() and 1<=int(f.stem)<=10 else ('chatgpt-business-prompts' if slug=='site-visit-customer-update' else pics[0])
  pic,alt=featured.get(slug,(pic,''))
- posts.append(dict(alt=alt,title=title[2:],url=url,topic=topic,date=date,tags=tags,description=body[0],body=body,pic='/images/'+pic+'.webp'))
+ posts.append(dict(updated="2026-12-27" if f.stem in ("02","03","09","10") else max(date,"2026-12-16"),alt=alt,title=title[2:],url=url,topic=topic,date=date,tags=tags,description=body[0],body=body,pic='/images/'+pic+'.webp'))
 posts.sort(key=lambda x:x['date'],reverse=True)
 assert len({p['url'] for p in posts})==len(posts)
 css=Path('layout.css').read_text()
 js=Path('ui.js').read_text()
 analytics=re.search(r'<script async src="https://www.googletagmanager.*?</script>\s*<script>.*?</script>',(root/'index.html').read_text(),re.S)[0]
-nav='<nav><a class="brand" href="/"><img src="/pm-eight.png" width="36" height="36" alt="">Promptmakers</a><a href="/tools/">Tools</a><a href="/blog/">Guides</a><a href="/resources/">Resources</a><a class="btn" href="https://promptmakers.app/">Open app ↗</a></nav>'
+nav='<nav><a class="brand" href="/"><img src="/pm-eight.png" width="36" height="36" alt="">Promptmakers</a><a href="/tools/">Tools</a> · <a href="/blog/">Guides</a><a href="/resources/">Resources</a><a class="btn" href="https://promptmakers.app/">Open app ↗</a></nav>'
 foot='<footer><span class="brand"><img src="/pm-eight.png" width="28" height="28" alt="">Promptmakers</span>© 2026 <a href="/about/">About</a><a href="/authors/">Authors</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/rss.xml">RSS</a></footer>'
 def write(url,title,desc,body,p=None):
  full=domain+url
  image=domain+(p or posts[0])['pic']
+ if url==sellers.gallery or url.endswith('-product-photography/'):image=domain+'/images/products.webp'
  schema={'@context':'https://schema.org','@type':'BlogPosting' if p else 'CollectionPage','url':full,'headline':title,'description':desc,'image':image}
  if url.startswith('/tools/') and url!='/tools/':
   schema.update({'@type':'WebApplication','name':title,'applicationCategory':'UtilitiesApplication','operatingSystem':'Any','isAccessibleForFree':True})
@@ -50,7 +52,7 @@ def write(url,title,desc,body,p=None):
  if p:
   schema.update(author={'@type':'Organization','name':'Promptmakers','url':domain+'/authors/'},mainEntityOfPage=full,articleSection=p['topic'])
   schema['breadcrumb']={'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i,'name':name,'item':domain+path} for i,(name,path) in enumerate([('Home','/'),('Guides','/blog/'),(title,url)],1)]}
-  schema.update(datePublished=p['date'],dateModified=max(p['date'],'2026-12-16'),publisher={'@type':'Organization','name':'Promptmakers'})
+  schema.update(datePublished=p['date'],dateModified=p['updated'],publisher={'@type':'Organization','name':'Promptmakers'})
  page=f'''<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Promptmakers</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{full}"><meta property="og:title" content="{esc(title)}"><meta property="og:image" content="{image}"><meta property="og:url" content="{full}"><meta property="og:description" content="{esc(desc)}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" type="image/png" href="/pm-tab.png"><link rel="apple-touch-icon" href="/pm-eight.png"><meta name="theme-color" content="#153e31"><script type="application/ld+json">{json.dumps(schema).replace('<',r'LESSSIGN')}</script><style>{css}</style>{analytics}<body>{nav}<main>{body}</main>{foot}<script>{js}</script></body></html>'''
  dest=root/url.strip('/')
  dest.mkdir(exist_ok=True,parents=True)
@@ -67,16 +69,22 @@ def card(p):
 def grid(items):return '<div class="grid">'+''.join(map(card,items))+'</div>'
 for i,p in enumerate(posts):
  related=sorted([x for x in posts if x!=p],key=lambda x:x['topic']!=p['topic'])[:3]
- body=f'''<article><a href="/">Home</a> / <a href="/tools/">Tools</a><a href="/blog/">Guides</a> / {esc(p["topic"])}<h1>{esc(p['title'])}</h1><small>By <a href="/authors/">Promptmakers</a> · Updated {max(p['date'],'2026-12-16')}</small><hr>{''.join(map(render,p['body']))}<a class="btn" href="https://promptmakers.app/">Try your prompt in Promptmakers ↗</a></article><h2>Read next</h2>'''+grid(related)
+ body=f'''<article><a href="/">Home</a> / <a href="/tools/">Tools</a> · <a href="/blog/">Guides</a> / {esc(p["topic"])}<h1>{esc(p['title'])}</h1><small>By <a href="/authors/">Promptmakers</a> · Updated {p['updated']}</small><hr>{''.join(map(render,p['body']))}<a class="btn" href="https://promptmakers.app/">Try your prompt in Promptmakers ↗</a></article><h2>Read next</h2>'''+grid(related)
  tool=prompt_tools.tools[2 if 'product-photo' in p['url'] else 1 if 'mastering-prompt' in p['url'] else 0]
  if p['alt']:
   figure=f'<img src="{p["pic"]}" alt="{esc(p["alt"])}" width="1200" height="540" style="display:block;width:100%;height:auto;border-radius:16px;margin:18px 0">'
   body=body.replace('<hr>',figure,1)
  body=body.replace('</article>',f'<p>Build your own brief with the free <a href="{prompt_tools.url(tool)}">{tool[1]}</a>.</p></article>')
+ if any(x in p['url'] for x in ('product','etsy','photo','listing','template','business-prompts','background')):
+  body=body.replace('</article>',sellers.promo+'</article>')
+ else:
+  body=body.replace('</article>','<p><a href="https://promptmakers.app/">Open Studio</a> and choose Prompt to adapt the brief to your own task.</p></article>').replace('<a class="btn" href="https://promptmakers.app/">Try your prompt in Promptmakers ↗</a>','')
  write(p['url'],p['title'],p['description'],body,p)
 filters='<div class="row">'+''.join(f'<button data-filter="{t}">{t}</button>' for t in ['All',*sorted(set(p['topic'] for p in posts))])+'<input id="query" type="search" aria-label="Search guides" placeholder="Search guides…"></div><p id="empty" hidden>No matches. Try All or a shorter search.</p>'
 hero='''<div class="hero"><div><small>Free tools and field guides</small><h1>AI prompts for<br><em>real tasks.</em></h1><p>Build a ChatGPT prompt, plan a video shot or set up a product photo. Start with an editable example and copy the result for free.</p><a class="btn" href="#tools">Choose a prompt generator ↓</a></div><div class="feature"><small>Featured prompt · Business</small><p>Turn [job notes] into a friendly customer text under 65 words. Start with the result. Separate completed work from next steps. Leave out tentative dates and list them privately for me to check.</p><button data-copy>Copy prompt</button> &nbsp; <a href="/blog/site-visit-customer-update/">See example →</a></div></div>'''
 hero+='<h2 id="tools">Free AI prompt generators</h2>'+prompt_tools.cards()+'<p>Prefer a ready-made example? Browse the <a href="/resources/templates/">prompt library</a> or <a href="/topics/prompt-engineering/">learn prompt engineering</a>.</p>'
+hero+=sellers.promo
+sellers.generate(write)
 prompt_tools.generate(write)
 form='''<form name="newsletter" method="POST" data-netlify="true" action="/thank-you.html"><h2>Get the weekly email</h2><input type="hidden" name="form-name" value="newsletter"><input type="email" name="email" required aria-label="Email address" placeholder="Email address"> <button class="btn">Subscribe</button> <a href="/privacy/">Privacy policy</a></form>'''
 for url in ['/','/blog/']:
@@ -89,12 +97,15 @@ import resources
 resources.generate(write,posts,root)
 write('/authors/','How Promptmakers writes its guides','How we create AI tutorials, label examples and handle corrections.', '''<article><h1>How we write our guides</h1><p>Promptmakers publishes practical AI tutorials for small businesses and creators. The Promptmakers byline is an organisational credit.</p><h2>How AI is used</h2><p>AI assists with topic research, drafting, formatting and publishing. Sample outputs illustrate an approach. They are not independent product tests unless the article describes how the test was run.</p><h2>Check a result yourself</h2><p>Replace the bracketed text in a prompt with non-sensitive details. Compare the result with the original facts. Features and account limits can change, so check the linked documentation before buying a tool.</p><h2>Corrections</h2><p>Use the <a href="/contact/">contact page</a> to share the article URL, the passage in question and a source or reproducible example.</p></article>''')
 write('/topics/prompt-engineering/','Prompt engineering learning path','Learn prompt writing through templates, examples and practical tests.', '''<article><h1>Learn prompt engineering</h1><h2>1. Write a brief</h2><p>Start with the <a href="/guides/#prompt-engineering-basics">first exercise</a>. Identify the reader and choose one outcome.</p><h2>2. Reuse what works</h2><p>Choose a <a href="/resources/templates/">template</a> and test it on two records, including one with missing information.</p><h2>3. Compare results</h2><p>Use the <a href="/blog/chatgpt-vs-gemini-vs-claude/">model comparison exercise</a> to check the same prompt across tools. Share a question in a <a href="/resources/#community">community forum</a>.</p></article>'''+grid([x for x in posts if x['topic']=='Technique']))
+(root/'_redirects').write_text(((root/'_redirects').read_text()+'\n' if (root/'_redirects').exists() else '')+"/blog/best-ai-tools-2025 /blog/best-ai-tools-2025-comparison/ 301\n/blog/chatgpt-vs-claude-vs-gemini /blog/chatgpt-vs-gemini-vs-claude/ 301\n")
 paths=sorted('/'+f.relative_to(root).as_posix()[:-10] for f in root.rglob('index.html') if 'noindex' not in f.read_text().lower())
-modifications={p['url']:max('2026-12-16',p['date']) for p in posts}
+modifications={p['url']:p['updated'] for p in posts}
 for path in paths:
+ if path in [sellers.gallery,'/cheat-sheets/'] or path.endswith('-product-photography/'): modifications[path]='2026-12-27'
  if path in ('/','/blog/') or path.startswith('/blog/category/'):
   modifications[path]=max(modifications.values())
  elif path.startswith('/tools/'):
   modifications[path]='2026-12-16'
 (root/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+domain+path+'</loc>'+('<lastmod>'+modifications[path]+'</lastmod>' if path in modifications else '')+'</url>' for path in paths)+'</urlset>')
 (root/'rss.xml').write_text('<rss version="2.0"><channel><title>Promptmakers</title><link>'+domain+'/</link><description>Practical AI guides</description>'+''.join('<item><title>'+esc(p['title'])+'</title><link>'+domain+p['url']+'</link><guid>'+domain+p['url']+'</guid><description>'+esc(p['description'])+'</description><pubDate>'+email.utils.formatdate(datetime.datetime.fromisoformat(p['date']+'T08:00:00+00:00').timestamp(),usegmt=True)+'</pubDate></item>' for p in posts)+'</channel></rss>')
+
