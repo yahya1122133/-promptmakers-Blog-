@@ -16,7 +16,7 @@ def link(u,t):return f'<a href="{u}">{t}</a>'
 links=' · '.join(link(url(s[0]),s[0]) for s in shops)
 promo=f'<aside>{link(gallery,"20 product photography prompts with visual examples")}<br>Seller guides · {links}</aside>'
 def generate(write):
- body=f'<article><h1>20 product photography prompts</h1><p>Choose a product, then copy the brief under the matching picture. These AI-generated illustrations show composition ideas. They are not verified Studio outputs or photographs of real merchandise.</p><p>{links}</p><p>For an existing product, open <a href="{studio}">Studio</a>, choose Upload photo and use your own reference. For a new concept use Text to image. Images and edits require Premium. Never rely on generated details for a side you did not photograph.</p>'
+ body=f'<article><h1>20 product photography prompts</h1><p>Choose a product, then copy the brief under the matching picture. These AI-generated illustrations show composition ideas. They are not verified Studio outputs or photographs of real merchandise.</p><p>{links}</p><p>For an existing product, follow the <a href="https://promptmakers.app/ai-product-photography">AI product photography workflow</a> or the <a href="https://promptmakers.app/ai-product-background-generator">product background generator guide</a>. Open <a href="{studio}">Studio</a>, choose Upload photo and use your own reference. For a new concept use Text to image. Images and edits require Premium. Never rely on generated details for a side you did not photograph.</p>'
  for i,(name,shots) in enumerate(items):
   body+=f'<h2 id="set{i}">{name}</h2>'
   for j,shot in enumerate(shots.split('|')):
