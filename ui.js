@@ -1,8 +1,13 @@
+function measureAction(event,name,fields){
+ if(!event.isTrusted || typeof window.gtag!=='function')return
+ try{window.gtag('event',name,{source_path:location.pathname,...fields})}catch{}
+}
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-copy]')
  if(!b)return
  const p=b.parentElement.querySelector('p')
- try{await navigator.clipboard.writeText(p.innerText);b.textContent='Copied ✓'}
+ try{await navigator.clipboard.writeText(p.innerText);b.textContent='Copied ✓'
+ measureAction(e,'prompt_copy',{prompt_number:1+Array.from(document.querySelectorAll('[data-copy]')).indexOf(b)})}
  catch{getSelection().selectAllChildren(p); b.textContent='Selected — copy text'}
  setTimeout(()=>b.textContent='Copy prompt',2200)
 })
@@ -31,5 +36,5 @@ document.addEventListener('click',event=>{
  const a=event.target.closest('a')
  if(!a || typeof window.gtag!=='function')return
  const action=a.hostname==='promptmakers.app'?'promptmakers_app_click':a.hasAttribute('download')?'resource_download':null
- if(action)window.gtag('event',action,{source_path:location.pathname,target_path:a.pathname})
+ if(action)measureAction(event,action,{target_path:a.pathname,link_placement:a.dataset.placement || (a.closest('nav')?'navigation':a.closest('footer')?'footer':'content')})
 })

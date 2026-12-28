@@ -25,6 +25,21 @@ featured={
  'site-visit-customer-update':('visit18','A site checklist becomes a customer message confirming a call by Thursday at 4 pm.')
 }
 import sellers
+import subprocess
+from zoneinfo import ZoneInfo
+
+def changed_on(path, fallback):
+ # Shallow checkouts cannot date an unchanged file at the clone boundary.
+ try:
+  line=subprocess.check_output(['git','log','-1','--format=%H %ct','--',str(path)],stderr=subprocess.DEVNULL,text=True).strip()
+  commit, timestamp=line.split()
+  shallow=Path(subprocess.check_output(['git','rev-parse','--git-path','shallow'],text=True,stderr=subprocess.DEVNULL).strip())
+  if shallow.exists() and commit in shallow.read_text().splitlines():
+   return fallback
+  return max(fallback,datetime.datetime.fromtimestamp(int(timestamp),ZoneInfo('Europe/London')).date().isoformat())
+ except (OSError,ValueError,subprocess.CalledProcessError):
+  return fallback
+
 posts=[]
 for f in sorted(Path('posts').glob('*.md'), key=lambda f:(len(f.stem), f.stem), reverse=True):
  meta,title,*body=f.read_text().splitlines()
@@ -34,7 +49,7 @@ for f in sorted(Path('posts').glob('*.md'), key=lambda f:(len(f.stem), f.stem), 
  tags=next((x['tags'] for x in old if x['url'].rstrip('/')==url[:-1]),['chatgpt',topic.lower()])
  pic=pics[int(f.stem)-1] if f.stem.isdigit() and 1<=int(f.stem)<=10 else ('chatgpt-business-prompts' if slug=='site-visit-customer-update' else pics[0])
  pic,alt=featured.get(slug,(pic,''))
- posts.append(dict(updated="2026-12-27" if f.stem in ("02","03","09","10") else max(date,"2026-12-16"),alt=alt,title=title[2:],url=url,topic=topic,date=date,tags=tags,description=body[0],body=body,pic='/images/'+pic+'.webp'))
+ posts.append(dict(updated=changed_on(f,max(date,"2026-12-28")),alt=alt,title=title[2:],url=url,topic=topic,date=date,tags=tags,description=body[0],body=body,pic='/images/'+pic+'.webp'))
 posts.sort(key=lambda x:x['date'],reverse=True)
 assert len({p['url'] for p in posts})==len(posts)
 css=Path('layout.css').read_text()
@@ -60,7 +75,7 @@ def write(url,title,desc,body,p=None):
  (dest/'index.html').write_text(page)
 def render(line):
  t=esc(line)
- if line.startswith('> '):return '<aside><p>'+t[2:]+'</p><button data-copy>Copy prompt</button></aside>'
+ if line.startswith('> '):return '<aside><p>'+esc(line[2:])+'</p><button data-copy>Copy prompt</button></aside>'
  for k in [2,3]:
   if line.startswith('#'*k+' '):return f'<h{k}>{t[k+1:]}</h{k}>'
  return '<p>'+re.sub(r'\[([^]]+)\]\((https://[^)]+)\)',r'<a href="\2">\1</a>',t)+'</p>'
@@ -106,12 +121,16 @@ zh_html=zh_page.read_text().replace('<html lang="en-GB">','<html lang="zh-CN">',
 zh_page.write_text(zh_html)
 paths=sorted('/'+f.relative_to(root).as_posix()[:-10] for f in root.rglob('index.html') if 'noindex' not in f.read_text().lower())
 modifications={p['url']:p['updated'] for p in posts}
+latest_post=max(modifications.values())
+seller_update=changed_on('sellers.py','2026-12-28')
+tool_update=changed_on('prompt_tools.py','2026-12-16')
 for path in paths:
- if path in [sellers.gallery,'/cheat-sheets/'] or path.endswith('-product-photography/'): modifications[path]='2026-12-27'
+ if path==sellers.gallery or path.endswith('-product-photography/'): modifications[path]=seller_update
+ if path in ['/cheat-sheets/','/zh-cn/']: modifications[path]='2026-12-27'
  if path in ('/','/blog/') or path.startswith('/blog/category/'):
-  modifications[path]=max(modifications.values())
+  modifications[path]=latest_post
  elif path.startswith('/tools/'):
-  modifications[path]='2026-12-16'
+  modifications[path]=tool_update
 (root/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+domain+path+'</loc>'+('<lastmod>'+modifications[path]+'</lastmod>' if path in modifications else '')+'</url>' for path in paths)+'</urlset>')
 (root/'rss.xml').write_text('<rss version="2.0"><channel><title>Promptmakers</title><link>'+domain+'/</link><description>Practical AI guides</description>'+''.join('<item><title>'+esc(p['title'])+'</title><link>'+domain+p['url']+'</link><guid>'+domain+p['url']+'</guid><description>'+esc(p['description'])+'</description><pubDate>'+email.utils.formatdate(datetime.datetime.fromisoformat(p['date']+'T08:00:00+00:00').timestamp(),usegmt=True)+'</pubDate></item>' for p in posts)+'</channel></rss>')
 
