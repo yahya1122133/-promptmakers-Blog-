@@ -9,6 +9,7 @@ old=json.loads((root/'search-data.json').read_text())
 pics='ai-prompts-hero ai-tools-comparison-2025 chatgpt-business-prompts ai-agents-guide advanced-prompt-techniques ai-prompts-hero prompt-engineering-basics clear-framework prompt-templates ai-model-comparison'.split()
 import prompt_tools
 featured={
+ 'remove-white-halo-product-photo-background':('edge28','Two pink bottles on teal. Arrows point to a white fringe on the left cutout and a clean edge on the right, with the white label preserved.'),
  'track-chatgpt-traffic-ga4-landing-pages':('traffic27','Example of eight ChatGPT sessions split by landing page. Six started on a guide and two on pricing.'),
  'chatgpt-business-copy-one-chat':('brief26','A folder of chats stays in Personal while a rewritten project brief starts a new conversation in Business.'),
  'chatgpt-claude-pdf-chart-legend':('chart25','Return rates from October to November. Shop rises from 4% to 8% on a solid green line while Online falls from 8% to 5% on a dashed orange line.'),
