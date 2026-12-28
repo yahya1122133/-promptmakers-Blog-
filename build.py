@@ -126,7 +126,8 @@ seller_update=changed_on('sellers.py','2026-12-28')
 tool_update=changed_on('prompt_tools.py','2026-12-16')
 for path in paths:
  if path==sellers.gallery or path.endswith('-product-photography/'): modifications[path]=seller_update
- if path in ['/cheat-sheets/','/zh-cn/']: modifications[path]='2026-12-27'
+ if path=='/cheat-sheets/': modifications[path]=changed_on('resources.py','2026-12-28')
+ if path=='/zh-cn/': modifications[path]='2026-12-27'
  if path in ('/','/blog/') or path.startswith('/blog/category/'):
   modifications[path]=latest_post
  elif path.startswith('/tools/'):

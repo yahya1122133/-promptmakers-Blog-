@@ -47,9 +47,19 @@ def generate(write,posts,root):
  html+='<div class="prompts">'+''.join(f'<section class="unit"><small>{e(g)}</small><h3>{e(t)}</h3><aside><p>{e(p)}</p><button data-copy>Copy prompt</button></aside></section>' for g,t,p in prompts)+'</div>'
  write('/resources/templates/','Prompt library','Find and copy prompts for writing, research, images, video and business tasks.',html+script)
  (root/'resources/prompts.txt').write_text('\n\n'.join(g+' / '+t+'\n'+p for g,t,p in prompts))
- html=top('6 free AI prompt cheat sheets (PDF)','Each one-page A4 PDF contains three exercises with prompts and checks. Download a sheet to use offline.')
- html+=grid(f'<section class="card"><small>PDF / 0{i}</small><h3>{t}</h3><p>{d}</p><a download href="/cheat-sheets/{s}.pdf">Download PDF ↓</a></section>' for i,(s,t,d,_) in enumerate(sheets,1))
- write('/cheat-sheets/','6 free AI prompt cheat sheets (PDF)','Download six printable PDFs with three exercises each. Practise prompt writing, compare AI answers and plan automations offline.',html)
+ title='6 free AI prompt cheat sheets (PDF)'
+ html=top(title,'Download a one-page A4 sheet or open a preview to copy the prompts here. Each of the 18 exercises includes a way to check the answer. Replace the words in brackets before you start.')
+ def sheet_card(sheet):
+  key,name,intro,nums=sheet
+  exercises=[]
+  for n in nums:
+   _,task,start,prompt,check=lessons[n-1]
+   exercises.append(f'<h3>{e(task)}</h3><p>{e(start)}</p><aside><p>{e(prompt)}</p><button data-copy>Copy prompt</button></aside><p><strong>Check</strong> · {e(check)}</p>')
+  return f'<section class="card" id="sheet-{key}"><h2 style="font-size:1.45rem">{e(name)}</h2><p>{e(intro)}</p><a download href="/cheat-sheets/{key}.pdf">Download {e(name)} PDF ↓</a><details style="margin-top:16px"><summary style="cursor:pointer">Preview 3 exercises</summary>{"".join(exercises)}</details></section>'
+ html+='<p>Writing your first prompt? Start with <a href="#sheet-chatgpt">ChatGPT essentials</a>. Choosing a subscription? Try <a href="#sheet-comparison">AI tool comparison</a>. For product images, use <a href="#sheet-quick">Quick prompts</a>.</p>'
+ html+=grid(map(sheet_card,sheets))
+ html+='<h2>How to compare two AI answers in five minutes</h2><p>Try the same supplier note in both tools. The note says “Orders leave our workshop within two working days. Delivery time depends on the carrier.”</p><aside><p>Write a one-sentence customer reply using only this note. Orders leave our workshop within two working days. Delivery time depends on the carrier. Quote the evidence below the reply and flag any missing delivery date.</p><button data-copy>Copy prompt</button></aside><p>A useful reply is “We’ll dispatch your order within two working days, and delivery time depends on the carrier.” Reject any answer promising arrival in two days. If both pass, choose the one that needs less editing.</p><p>For a longer test, use the <a href="/blog/chatgpt-vs-gemini-vs-claude/">15-minute model comparison</a>. For a visual task, try the <a href="/product-photography-prompts/">20 illustrated product photography prompts</a>.</p>'
+ write('/cheat-sheets/',title,'Download six free one-page AI prompt PDFs or copy 18 exercises for ChatGPT, image generation, tool comparisons and AI agents. Check each answer as you go.',html)
  tools=[x for x in links if x[0] not in ('Video tutorials','Community')]
  html='<div class="intro"><small>Promptmakers / Resources</small><h1>Find a prompt.<br><em>Learn a skill.</em></h1><p>Copy a template, practise with a short lesson or take a one-page guide offline.</p><div class="row"><a class="btn" href="/resources/templates/">Browse prompts →</a><a href="#ai-tools">Tools</a><a href="#video-tutorials">Videos</a><a href="#community">Community</a></div></div>'
  html+=f'''<div class="grid"><section class="card" id="prompt-templates"><small>{len(prompts)} prompts</small><h3><a href="/resources/templates/">Prompt library →</a></h3><p>Search by task, from a customer reply to a video brief.</p><a download href="/resources/prompts.txt">Download all (.txt) ↓</a></section>

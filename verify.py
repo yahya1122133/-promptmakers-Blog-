@@ -65,6 +65,15 @@ with sync_playwright() as pw:
     assert p.locator('.unit:visible').count()==1
    if path=='/cheat-sheets/':
     assert p.locator('a[download]').count()==6
+    for card in p.locator('section.card').all():
+     pdf=Path('public'+card.locator('a[download]').get_attribute('href'))
+     assert pdf.read_bytes().startswith(b'%PDF-')
+     card.locator('summary').click()
+     assert card.locator('[data-copy]:visible').count()==3
+     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+     card.locator('[data-copy]').first.click()
+     assert p.evaluate('navigator.clipboard.readText()')==card.locator('aside p').first.inner_text()
+     card.locator('summary').click()
  print('resources passed')
  for width in [360,1366]:
   p.set_viewport_size({'width':width,'height':800})
@@ -86,4 +95,12 @@ with sync_playwright() as pw:
    events=p.evaluate('window.events')
    assert [a[1] for a in events]==['prompt_copy','promptmakers_app_click'],events
    assert events[1][2]['source_path']==path and events[1][2]['link_placement']
+
+   if path=='/product-photography-prompts/':
+    assert p.locator('[data-photo-next]').count()==20
+    assert events[1][2]['link_placement']=='copied-photo-1'
+    p.locator('article [data-copy]').last.click()
+    p.wait_for_selector('[data-placement="copied-photo-20"]',timeout=3000)
+    assert p.locator('[data-photo-next]:visible').count()==1
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
  print('seller journeys passed')

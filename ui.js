@@ -7,6 +7,11 @@ document.addEventListener('click',async e=>{
  if(!b)return
  const p=b.parentElement.querySelector('p')
  try{await navigator.clipboard.writeText(p.innerText);b.textContent='Copied ✓'
+ const next=b.parentElement.querySelector('[data-photo-next]')
+ if(next){
+  document.querySelectorAll('[data-photo-next]:not([hidden])').forEach(el=>el.hidden=true)
+  next.hidden=false
+ }
  measureAction(e,'prompt_copy',{prompt_number:1+Array.from(document.querySelectorAll('[data-copy]')).indexOf(b)})}
  catch{getSelection().selectAllChildren(p); b.textContent='Selected — copy text'}
  setTimeout(()=>b.textContent='Copy prompt',2200)

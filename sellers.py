@@ -32,8 +32,8 @@ def generate(write):
    size=4 if i<4 else 2
    pos=(j if i<4 else j%2,i if i<4 else j//2)
    pic='products' if i<4 else 'hoops'
-   body+=f'<section><h3>{n:02} · {name}</h3><div style="max-width:410px;overflow:hidden;border-radius:16px;aspect-ratio:1"><img loading="lazy" style="display:block;width:{size*100}%;max-width:none;transform:translate(-{100*pos[0]/size}%,-{100*pos[1]/size}%)" src="/images/{pic}.webp" alt="{escape(shot)}"></div><aside><p>{name}. {shot} Preserve the reference colours, markings and proportions. No added text.</p><button data-copy>Copy prompt</button></aside></section>'
-  body+=f'<p><a class="btn" data-placement="set-{i}" href="{studio}">Use a copied brief in Studio ↗</a></p><p>Paste your brief after uploading a photo. Image editing requires Premium.</p>'
+   body+=f'<section><h3>{n:02} · {name}</h3><div style="max-width:410px;overflow:hidden;border-radius:16px;aspect-ratio:1"><img loading="lazy" style="display:block;width:{size*100}%;max-width:none;transform:translate(-{100*pos[0]/size}%,-{100*pos[1]/size}%)" src="/images/{pic}.webp" alt="{escape(shot)}"></div><aside><p>{name}. {shot} Preserve the reference colours, markings and proportions. No added text.</p><button data-copy>Copy prompt</button><div hidden data-photo-next><p>Choose Upload photo in Studio, then paste this brief. Editing requires Premium.</p><a data-placement="copied-photo-{n}" href="{studio}">Open Studio to edit your photo ↗</a></div></aside></section>'
+
  body+=f'<h2>Share the collection</h2><p>You may quote individual briefs in teaching materials with credit to Promptmakers. {link(gallery,"Link to the full collection")} so readers can copy the examples.</p></article>'
  write(gallery,'20 AI Product Photography Prompts With Examples','Copy 20 lighting and background prompts for jewellery, skincare, bags, mugs and shoes. See a visual example for every brief.',body)
  for name,title,desc,a,b,c,k,source in shops:
