@@ -179,9 +179,9 @@ kit=Path('media-tools')
 assets=root/'assets'
 assets.mkdir(parents=True,exist_ok=True)
 for file in ['pm-qr-license.txt','pm-qr-v1.js','pm-compress-v1.js']:
- shutil.copyfile(kit/file,assets/file)
+ shutil.copyfile(kit/file,assets/file.replace('-v1.js','-v2.js'))
 def media_tool(name):
- return '<style>'+ (kit/'tools.css').read_text()+'</style>'+(kit/(name+'.html')).read_text()+'<noscript>Please enable JavaScript to run this tool locally.</noscript><script src="/assets/pm-'+name+'-v1.js"></script>'
+ return '<style>'+ (kit/'tools.css').read_text()+'</style>'+(kit/(name+'.html')).read_text()+'<noscript>Please enable JavaScript to run this tool locally.</noscript><script src="/assets/pm-'+name+'-v2.js"></script>'
 write(qr_url,'Free QR Code Generator with Logo – Static PNG & SVG',
  'Create a static QR code for a link or text. Add a logo or keep it simple. Download a PNG or SVG with no redirect service, account or watermark.',media_tool('qr'))
 write(compress_url,'Free Image Compressor to 100 KB, 200 KB or 500 KB',

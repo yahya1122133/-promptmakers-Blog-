@@ -2,7 +2,7 @@
 const el=id=>document.getElementById(id),controls=['run','demo','edge','format','limit','files'].map(el).concat([...document.querySelectorAll('[data-kb]')])
 let queue=[],urls=[],version=0,working=false
 const object=b=>{const u=URL.createObjectURL(b);urls.push(u);return u}
-const size=b=>(Math.ceil(b.size/10)/100).toLocaleString('en-GB')+' KB'
+const size=b=>(b.size/1000).toLocaleString('en-GB')+' KB'
 function node(parent,tag,text){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
 function clear(){
  version++;working=false
@@ -19,7 +19,7 @@ function select(files){
 async function encode(img,type,max,edge,key){
  const canvas=document.createElement('canvas')
  const ctx=canvas.getContext('2d')
- let scale=Math.min(1,(edge||Infinity)/Math.max(img.width,img.height),4096/Math.max(img.width,img.height))
+ let scale=Math.min(1,(edge||Infinity)/Math.max(img.width,img.height),Math.sqrt(16000000/(img.width*img.height)),8192/Math.max(img.width,img.height))
  try{
  for(let step=0;step<24;step++){
  if(key!==version)throw Error('Stopped')

@@ -1263,7 +1263,7 @@ module.exports = QRUtil;
 })();
 (()=>{
 const by=id=>document.getElementById(id),pic=by('qrpic')
-let mark=null,revision=0,svgURL,timer,busy=false
+let mark=null,revision=0,svgURL,pngURL,timer,busy=false,renderID=0
 function address(text,kind){
  if(kind==='text')return text
  text=text.trim()
@@ -1301,9 +1301,11 @@ function drawQR(data,ink,side,mark){
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+side+'" height="'+side+'" viewBox="0 0 '+w+' '+w+'"><rect width="100%" height="100%" fill="white"/><path shape-rendering="crispEdges" fill="'+ink+'" d="'+path+'"/>'+tile+'</svg>'
 }
 function update(){
+ const current=++renderID
  clearTimeout(timer);pic.hidden=by('exports').hidden=true;by('empty').hidden=false
  by('encoded').textContent=by('qerror').textContent=''
  if(svgURL)URL.revokeObjectURL(svgURL)
+ if(pngURL)URL.revokeObjectURL(pngURL)
  for(const id of ['png','svg'])by(id).removeAttribute('href')
  const kind=by('kind').value,raw=by('payload').value
  by('qlabel').textContent=kind==='url'?'Website address':'Text to encode'
@@ -1314,9 +1316,14 @@ function update(){
  const data=address(raw,kind)
  const xml=drawQR(data,by('ink').value,+by('resolution').value,mark)
  svgURL=URL.createObjectURL(new Blob([xml],{type:'image/svg+xml'}))
- by('svg').href=svgURL;by('png').href=pic.toDataURL('image/png')
+ by('svg').href=svgURL
+ pic.toBlob(file=>{
+  if(current!==renderID)return
+  if(!file){by('qerror').textContent='PNG unavailable. Try a smaller resolution.';return}
+  pngURL=URL.createObjectURL(file);by('png').href=pngURL;by('exports').hidden=false
+ },'image/png')
  by('encoded').textContent='Encoded exactly as shown: '+data
- pic.hidden=by('exports').hidden=false;by('empty').hidden=true
+ pic.hidden=false;by('empty').hidden=true
  }catch(e){by('qerror').textContent=e instanceof RangeError?'Shorten your content to 700 UTF-8 bytes or fewer.':'Enter a complete website address such as https://example.com or switch to plain text.'}
  },175)
 }
