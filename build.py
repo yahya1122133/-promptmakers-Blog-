@@ -8,6 +8,9 @@ domain='https://blog.promptmakers.app'
 old=json.loads((root/'search-data.json').read_text())
 pics='ai-prompts-hero ai-tools-comparison-2025 chatgpt-business-prompts ai-agents-guide advanced-prompt-techniques ai-prompts-hero prompt-engineering-basics clear-framework prompt-templates ai-model-comparison'.split()
 import prompt_tools
+import directory
+(root/'assets').mkdir(parents=True,exist_ok=True)
+shutil.copyfile('directory.js',root/'assets/directory-v1.js')
 featured={
  'ai-product-photo-pricing-subscription-vs-pay-per-image':('teapot31','Coral teapot, three photo proofs with one marked as approved, and a mint calculator on a plum surface'),
  'shopify-variant-images-wrong-colour-csv':('hats30','Forest green and lemon yellow knitted hats beside their matching product photos on a blue surface'),
@@ -124,10 +127,11 @@ def calculator(kind,title,intro,fields,notes):
 
 def write(url,title,desc,body,p=None):
  if url=='/tools/':
-  body=body.replace('<h1>Free AI prompt generators</h1>','<h1>Free tools for work and creativity</h1><p>'+media_links+'</p><p>'+pdf_links+'</p><p>'+invoice_link+' · '+seat_link+' · '+photo_link+'</p><h2>AI prompt generators</h2>')
   title='Free PDF, QR code, image, invoice and AI tools'
-  desc='Merge PDFs, convert JPG to PDF, make static QR codes, compress images to a size limit, create invoices, compare costs and build AI prompts. Free browser tools with no sign-in.'
-  body+='<section><h2>Business documents</h2><p>'+invoice_link+' · Print or save a PDF with or without your logo.</p><h2>Free calculators</h2><p>'+seat_link+' · Compare team plans and annual commitments.</p><p>'+photo_link+' · Include rejected edits and review time.</p></section>'
+  desc='Find free tools for PDFs, images, invoices, QR codes, costs and AI prompts. Search by task or choose a category. No account required.'
+  body=directory.directory()
+ elif url in directory.paths:
+  body+=directory.related(url)
  if url==seat_guide:
   body=body.replace('</article>','<p>Planning for more than one person? Use the '+seat_link+' to compare monthly and annual totals.</p></article>',1)
  if url==photo_guide or url in ('/etsy-product-photography/','/shopify-product-photography/'):
@@ -146,7 +150,7 @@ def write(url,title,desc,body,p=None):
   schema.update(author={'@type':'Organization','name':'Promptmakers','url':domain+'/authors/'},mainEntityOfPage=full,articleSection=p['topic'])
   schema['breadcrumb']={'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i,'name':name,'item':domain+path} for i,(name,path) in enumerate([('Home','/'),('Guides','/blog/'),(title,url)],1)]}
   schema.update(datePublished=p['date'],dateModified=p['updated'],publisher={'@type':'Organization','name':'Promptmakers'})
- page=f'''<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Promptmakers</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{full}"><meta property="og:title" content="{esc(title)}"><meta property="og:image" content="{image}"><meta property="og:url" content="{full}"><meta property="og:description" content="{esc(desc)}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" type="image/png" href="/pm-tab.png"><link rel="apple-touch-icon" href="/pm-eight.png"><meta name="theme-color" content="#153e31"><script type="application/ld+json">{json.dumps(schema).replace('<',r'LESSSIGN')}</script><style>{css}</style>{'' if url in private_tools else analytics}<body>{nav}<main>{newsletter_notice if url=='/' else ''}{body}</main>{foot}<script>{'' if url in private_tools else js}</script></body></html>'''
+ page=f'''<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Promptmakers</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{full}"><meta property="og:title" content="{esc(title)}"><meta property="og:image" content="{image}"><meta property="og:url" content="{full}"><meta property="og:description" content="{esc(desc)}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" type="image/png" href="/pm-tab.png"><link rel="apple-touch-icon" href="/pm-eight.png"><meta name="theme-color" content="#153e31"><script type="application/ld+json">{json.dumps(schema).replace('<',r'LESSSIGN')}</script><style>{css}</style>{'' if url in private_tools else analytics}<body>{directory.navigation(url,nav)}<main>{newsletter_notice if url=='/' else ''}{body}</main>{foot}<script>{'' if url in private_tools else js}</script></body></html>'''
  dest=root/url.strip('/')
  dest.mkdir(exist_ok=True,parents=True)
  (dest/'index.html').write_text(page)
@@ -420,7 +424,7 @@ paths=sorted('/'+f.relative_to(root).as_posix()[:-10] for f in root.rglob('index
 modifications={p['url']:p['updated'] for p in posts}
 latest_post=max(modifications.values())
 seller_update=changed_on('sellers.py','2026-12-28')
-tool_update=changed_on('prompt_tools.py','2026-12-16')
+tool_update=max(changed_on('prompt_tools.py','2026-12-16'),changed_on('directory.py','2026-12-31'))
 for path in paths:
  if path==sellers.gallery or path.endswith('-product-photography/'): modifications[path]=seller_update
  if path=='/cheat-sheets/': modifications[path]=changed_on('resources.py','2026-12-28')
