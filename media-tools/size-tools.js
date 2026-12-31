@@ -114,8 +114,8 @@ function showPDF(best,count,goal,changed){
  const fill=document.createElement('span');fill.style.width=(n/file.size*100)+'%';bar.append(fill);view.append(text,bar)
  }
  const target=goal?(best.size<goal?'Under target. ':'Target missed. '):''
- const summary=original?(goal&&file.size<goal?'Original already fits.':'No smaller version found. Original retained.'):((1-best.size/file.size)*100).toFixed(1)+'% smaller · '+changed+' JPEG images reduced.'
- status(target+summary+'\n'+count+' pages checked.',!!goal&&best.size>=goal)
+ const summary=original?(goal&&file.size<goal?'Original already fits.':'No smaller version found. Original retained.'):((1-best.size/file.size)*100).toFixed(1)+'% smaller · '+changed+(changed===1?' JPEG image reduced.':' JPEG images reduced.')
+ status(target+summary+'\n'+count+(count===1?' page checked.':' pages checked.'),!!goal&&best.size>=goal)
  save(best,'pdf',original)
 }
 async function shrink(){

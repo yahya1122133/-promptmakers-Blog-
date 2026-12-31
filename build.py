@@ -193,10 +193,10 @@ shutil.copyfile(kit/'pdf-lib-license.txt',assets/'pdf-lib-license.txt')
 shutil.copyfile(kit/'pdf-tools.js',assets/'pdf-tools-1.js')
 def pdf_tool(name):
  return '<style>'+(kit/'tools.css').read_text()+'</style>'+(kit/(name+'.html')).read_text()+'<noscript>Enable JavaScript to work with files locally.</noscript><script src="/assets/pdf-lib-1.17.1.min.js"></script><script src="/assets/pdf-tools-1.js"></script>'
-shutil.copyfile(kit/'size-tools.js',assets/'size-tools-1.js')
+shutil.copyfile(kit/'size-tools.js',assets/'size-tools-2.js')
 def size_tool(name):
  lib='<script src="/assets/pdf-lib-1.17.1.min.js"></script>' if name=='shrink' else ''
- return '<style>'+(kit/'tools.css').read_text()+'</style>'+(kit/(name+'.html')).read_text()+'<noscript>Enable JavaScript to process your file locally.</noscript>'+lib+'<script src="/assets/size-tools-1.js"></script>'
+ return '<style>'+(kit/'tools.css').read_text()+'</style>'+(kit/(name+'.html')).read_text()+'<noscript>Enable JavaScript to process your file locally.</noscript>'+lib+'<script src="/assets/size-tools-2.js"></script>'
 write(shrink_url,'Free PDF Compressor – Target 200 KB, 500 KB or 1 MB',
  'Compress a PDF in your browser. Reduce JPEG photos and compare actual file sizes without turning text into pictures. No file uploads or account.',size_tool('shrink'))
 write(resize_url,'Free Image Resizer – Resize JPG, PNG and WebP by Pixels',
