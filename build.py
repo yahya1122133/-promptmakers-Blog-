@@ -58,7 +58,7 @@ assert len({p['url'] for p in posts})==len(posts)
 css=Path('layout.css').read_text()
 js=Path('ui.js').read_text()
 analytics=re.search(r'<script async src="https://www.googletagmanager.*?</script>\s*<script>.*?</script>',(root/'index.html').read_text(),re.S)[0]
-nav='<nav><a class="brand" href="/"><img src="/pm-eight.png" width="36" height="36" alt="">Promptmakers</a><a href="/tools/">Tools</a> · <a href="/blog/">Guides</a><a href="/resources/">Resources</a><a class="btn" href="https://promptmakers.app/">Open app ↗</a></nav>'
+nav='<nav><a class="brand" href="/"><img src="/pm-eight.png" width="36" height="36" alt="">Promptmakers</a><a href="/tools/">Tools</a> · <a href="/blog/">Guides</a><a href="/resources/">Resources</a><a class="btn" href="https://promptmakers.app/studio?via=blog">Open app ↗</a></nav>'
 foot='<footer><span class="brand"><img src="/pm-eight.png" width="28" height="28" alt="">Promptmakers</span>© 2026 <a href="/about/">About</a><a href="/authors/">Authors</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/rss.xml">RSS</a></footer>'
 newsletter_notice = '''<style>#check-inbox{display:none}#check-inbox:target{display:block;background:#e4f5ed;color:#143e32;padding:18px;border-radius:14px;scroll-margin-top:100px;margin:12px 0}</style><aside id="check-inbox" aria-label="Next step"><strong>Check your inbox to finish subscribing.</strong> Click the link in “Confirm your subscription” to join Promptmakers Weekly. If it’s missing, check your spam folder. <a href="/" style="color:inherit;text-decoration:underline">Dismiss</a></aside>'''
 def write(url,title,desc,body,p=None):
@@ -89,7 +89,7 @@ def card(p):
 def grid(items):return '<div class="grid">'+''.join(map(card,items))+'</div>'
 for i,p in enumerate(posts):
  related=sorted([x for x in posts if x!=p],key=lambda x:x['topic']!=p['topic'])[:3]
- body=f'''<article><a href="/">Home</a> / <a href="/tools/">Tools</a> · <a href="/blog/">Guides</a> / {esc(p["topic"])}<h1>{esc(p['title'])}</h1><small>By <a href="/authors/">Promptmakers</a> · Updated {p['updated']}</small><hr>{''.join(map(render,p['body']))}<a class="btn" href="https://promptmakers.app/">Try your prompt in Promptmakers ↗</a></article><h2>Read next</h2>'''+grid(related)
+ body=f'''<article><a href="/">Home</a> / <a href="/tools/">Tools</a> · <a href="/blog/">Guides</a> / {esc(p["topic"])}<h1>{esc(p['title'])}</h1><small>By <a href="/authors/">Promptmakers</a> · Updated {p['updated']}</small><hr>{''.join(map(render,p['body']))}<a class="btn" href="https://promptmakers.app/studio?via=blog">Try your prompt in Promptmakers ↗</a></article><h2>Read next</h2>'''+grid(related)
  tool=prompt_tools.tools[2 if 'product-photo' in p['url'] else 1 if 'mastering-prompt' in p['url'] else 0]
  if p['alt']:
   figure=f'<img src="{p["pic"]}" alt="{esc(p["alt"])}" width="1200" height="540" style="display:block;width:100%;height:auto;border-radius:16px;margin:18px 0">'
@@ -98,10 +98,10 @@ for i,p in enumerate(posts):
  if any(x in p['url'] for x in ('product','etsy','photo','listing','template','business-prompts','background')):
   body=body.replace('</article>',sellers.promo+'</article>')
  else:
-  body=body.replace('</article>','<p><a href="https://promptmakers.app/">Open Studio</a> and choose Prompt to adapt the brief to your own task.</p></article>').replace('<a class="btn" href="https://promptmakers.app/">Try your prompt in Promptmakers ↗</a>','')
+  body=body.replace('</article>','<p><a href="https://promptmakers.app/studio?via=blog">Open Studio</a> and choose Prompt to adapt the brief to your own task.</p></article>').replace('<a class="btn" href="https://promptmakers.app/studio?via=blog">Try your prompt in Promptmakers ↗</a>','')
  write(p['url'],p['title'],p['description'],body,p)
 filters='<div class="row">'+''.join(f'<button data-filter="{t}">{t}</button>' for t in ['All',*sorted(set(p['topic'] for p in posts))])+'<input id="query" type="search" aria-label="Search guides" placeholder="Search guides…"></div><p id="empty" hidden>No matches. Try All or a shorter search.</p>'
-hero='''<div class="hero"><div><small>Free tools and field guides</small><h1>AI prompts for<br><em>real tasks.</em></h1><p>Build a ChatGPT prompt, plan a video shot or set up a product photo. Start with an editable example and copy the result for free.</p><div class="hero-ctas"><a class="btn" href="#tools">Choose a prompt generator ↓</a><a class="btn hero-alt" data-placement="hero" href="https://promptmakers.app/">Create product images ↗</a></div></div><div class="feature"><small>Featured prompt · Business</small><p>Turn [job notes] into a friendly customer text under 65 words. Start with the result. Separate completed work from next steps. Leave out tentative dates and list them privately for me to check.</p><button data-copy>Copy prompt</button> &nbsp; <a href="/blog/site-visit-customer-update/">See example →</a></div></div>'''
+hero='''<div class="hero"><div><small>Free tools and field guides</small><h1>AI prompts for<br><em>real tasks.</em></h1><p>Build a ChatGPT prompt, plan a video shot or set up a product photo. Start with an editable example and copy the result for free.</p><div class="hero-ctas"><a class="btn" href="#tools">Choose a prompt generator ↓</a><a class="btn hero-alt" data-placement="hero" href="https://promptmakers.app/studio?via=blog">Create product images ↗</a></div></div><div class="feature"><small>Featured prompt · Business</small><p>Turn [job notes] into a friendly customer text under 65 words. Start with the result. Separate completed work from next steps. Leave out tentative dates and list them privately for me to check.</p><button data-copy>Copy prompt</button> &nbsp; <a href="/blog/site-visit-customer-update/">See example →</a></div></div>'''
 hero+='<h2 id="tools">Free AI prompt generators</h2>'+prompt_tools.cards()+'<p>Prefer a ready-made example? Browse the <a href="/resources/templates/">prompt library</a> or <a href="/topics/prompt-engineering/">learn prompt engineering</a>.</p>'
 hero+=sellers.promo+'<p><a href="/zh-cn/" lang="zh-CN">中文商品摄影提示词</a></p>'
 sellers.generate(write)
