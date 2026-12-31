@@ -108,7 +108,7 @@ prompt_tools.generate(write)
 form='''<form name="newsletter" method="POST" data-netlify="true" action="/thank-you.html"><h2>Join the Promptmakers mailing list</h2><p class="signup-note">Sign up for new guides and updates. See how we use your email in our privacy policy.</p><input type="hidden" name="form-name" value="newsletter"><label for="newsletter-email">Email address</label><input id="newsletter-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com"> <button class="btn">Subscribe</button> <a href="/privacy/">Privacy policy</a></form>'''
 # Optional hosted double opt-in. The public form link is the only setting.
 import os
-newsletter_url = os.environ.get('PM_BREVO_FORM_URL', '').strip()
+newsletter_url = os.environ.get('PM_BREVO_FORM_URL', 'https://2bd8e13a.sibforms.com/serve/MUIFACDLf39gyvvrfUAmUtIz7Sw5yOpnkgoSGM6hMHLtp03W1DSweChjuQGJ7jiADXWr6CaDD_zg0h5AXhtfk3SAW_o-ABlGWJn8TPVvoeln7pR-3F3Qv_aGlCZe0ljgg4zP4kfvxJME0scBeMjRzypb-9wKRvErwkFH5OUzDUFqKyJTSY6MMjnH1tGlNC6Zzjk2WQlT7-lgQEQ8yQ==').strip()
 if newsletter_url:
     if not re.fullmatch(r'https://(?:[a-z0-9-]+\.)*sibforms\.com/serve/[a-zA-Z0-9_=-]+', newsletter_url):
         raise ValueError('Expected a Brevo hosted signup form URL')
