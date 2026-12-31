@@ -64,7 +64,10 @@ newsletter_notice = '''<style>#check-inbox{display:none}#check-inbox:target{disp
 # Free calculators are independent of article content and paid Studio.
 qr_url='/tools/qr-code-generator/'
 compress_url='/tools/image-compressor/'
-private_tools=(qr_url,compress_url,'/tools/free-invoice-generator/')
+merge_url='/tools/merge-pdf/'
+jpg_url='/tools/jpg-to-pdf/'
+pdf_links='<a href="'+merge_url+'">Merge PDF files</a> · <a href="'+jpg_url+'">JPG to PDF</a>'
+private_tools=(merge_url,jpg_url,qr_url,compress_url,'/tools/free-invoice-generator/')
 media_links='<a href="'+qr_url+'">QR code generator</a> · <a href="'+compress_url+'">Image compressor</a>'
 invoice_url='/tools/free-invoice-generator/'
 invoice_link='<a href="'+invoice_url+'">Free invoice generator</a>'
@@ -119,9 +122,9 @@ def calculator(kind,title,intro,fields,notes):
 
 def write(url,title,desc,body,p=None):
  if url=='/tools/':
-  body=body.replace('<h1>Free AI prompt generators</h1>','<h1>Free tools for work and creativity</h1><p>'+media_links+'</p><p>'+invoice_link+' · '+seat_link+' · '+photo_link+'</p><h2>AI prompt generators</h2>')
-  title='Free QR code, image, invoice and AI tools'
-  desc='Make static QR codes, compress images to a size limit, create invoices, compare costs and build AI prompts. Free browser tools with no sign-in.'
+  body=body.replace('<h1>Free AI prompt generators</h1>','<h1>Free tools for work and creativity</h1><p>'+media_links+'</p><p>'+pdf_links+'</p><p>'+invoice_link+' · '+seat_link+' · '+photo_link+'</p><h2>AI prompt generators</h2>')
+  title='Free PDF, QR code, image, invoice and AI tools'
+  desc='Merge PDFs, convert JPG to PDF, make static QR codes, compress images to a size limit, create invoices, compare costs and build AI prompts. Free browser tools with no sign-in.'
   body+='<section><h2>Business documents</h2><p>'+invoice_link+' · Print or save a PDF with or without your logo.</p><h2>Free calculators</h2><p>'+seat_link+' · Compare team plans and annual commitments.</p><p>'+photo_link+' · Include rejected edits and review time.</p></section>'
  if url==seat_guide:
   body=body.replace('</article>','<p>Planning for more than one person? Use the '+seat_link+' to compare monthly and annual totals.</p></article>',1)
@@ -129,7 +132,7 @@ def write(url,title,desc,body,p=None):
   promo='<p><a href="'+compress_url+'">Compress product photos to an upload limit</a> or budget for the shots you can actually use with the '+photo_link+'.</p>'
   body=body.replace('</article>',promo+'</article>',1) if '</article>' in body else body+promo
  if url=='/':
-  body=body.replace('<h2 id="tools">','<p><strong>Image &amp; print tools</strong> · '+media_links+'</p><p><strong>Business tools</strong> · '+invoice_link+' · '+seat_link+' · '+photo_link+'</p><h2 id="tools">',1)
+  body=body.replace('<h2 id="tools">','<p><strong>Image &amp; print tools</strong> · '+media_links+'</p><p><strong>PDF tools</strong> · '+pdf_links+'</p><p><strong>Business tools</strong> · '+invoice_link+' · '+seat_link+' · '+photo_link+'</p><h2 id="tools">',1)
  full=domain+url
  image=domain+(p or posts[0])['pic']
  if url==sellers.gallery or url.endswith('-product-photography/'):image=domain+'/images/products.webp'
@@ -182,6 +185,16 @@ for file in ['pm-qr-license.txt','pm-qr-v1.js','pm-compress-v1.js']:
  shutil.copyfile(kit/file,assets/file.replace('-v1.js','-v2.js'))
 def media_tool(name):
  return '<style>'+ (kit/'tools.css').read_text()+'</style>'+(kit/(name+'.html')).read_text()+'<noscript>Please enable JavaScript to run this tool locally.</noscript><script src="/assets/pm-'+name+'-v2.js"></script>'
+# Bundle pdf-lib locally. Personal documents never go to a conversion service.
+shutil.copyfile('node_modules/pdf-lib/dist/pdf-lib.min.js',assets/'pdf-lib-1.17.1.min.js')
+shutil.copyfile(kit/'pdf-lib-license.txt',assets/'pdf-lib-license.txt')
+shutil.copyfile(kit/'pdf-tools.js',assets/'pdf-tools-1.js')
+def pdf_tool(name):
+ return '<style>'+(kit/'tools.css').read_text()+'</style>'+(kit/(name+'.html')).read_text()+'<noscript>Enable JavaScript to work with files locally.</noscript><script src="/assets/pdf-lib-1.17.1.min.js"></script><script src="/assets/pdf-tools-1.js"></script>'
+write(merge_url,'Merge PDF Files Free – Reorder, Rotate and Choose Pages',
+ 'Combine PDF files in your browser. Reorder documents, select page ranges and rotate pages. No uploads, sign-in or watermark.',pdf_tool('merge'))
+write(jpg_url,'JPG to PDF Converter Free – Combine Photos into One PDF',
+ 'Turn JPG, PNG and WebP images into one PDF. Choose A4 or Letter, set margins and rotate photos without cropping. No account or uploads.',pdf_tool('photos'))
 write(qr_url,'Free QR Code Generator with Logo – Static PNG & SVG',
  'Create a static QR code for a link or text. Add a logo or keep it simple. Download a PNG or SVG with no redirect service, account or watermark.',media_tool('qr'))
 write(compress_url,'Free Image Compressor to 100 KB, 200 KB or 500 KB',
@@ -252,7 +265,7 @@ write(invoice_url,'Free invoice generator with optional logo | Print or save PDF
 <h2>Can I make an invoice without a logo?</h2><p>Yes. Leave the logo field empty. The invoice starts with your business details and includes no Promptmakers branding.</p>
 <h2>How are totals calculated?</h2><p>Each quantity times its unit price is rounded to two decimals. We subtract one fixed discount, then apply one tax rate to the balance. Changing currency changes the label only. For example, three edits at £20 each with a £5 discount and no tax come to £55.</p>
 <p>Use a unique invoice number and check your local requirements. This basic template does not cover every VAT or tax invoice requirement. <a href="https://www.gov.uk/invoicing-and-taking-payment-from-customers/invoices-what-they-must-include">UK invoice checklist</a></p>
-<p>Quoting for creative work? <a href="/tools/product-photo-cost-calculator/">Calculate your cost per approved photo</a>.</p>
+<p>Need to attach receipts? <a href="/tools/jpg-to-pdf/">Convert photos to PDF</a> and <a href="/tools/merge-pdf/">combine them with your saved invoice</a>.</p><p>Quoting for creative work? <a href="/tools/product-photo-cost-calculator/">Calculate your cost per approved photo</a>.</p>
 <section id="paper"></section></section><script>(()=>{
 const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),list=el('lines'),logo=el('brandpreview')
 let src='',ready=false
@@ -406,7 +419,7 @@ for path in paths:
   modifications[path]=latest_post
  elif path.startswith('/tools/'):
   modifications[path]=tool_update
-for path in [qr_url,compress_url,invoice_url,seat_url,photo_url,seat_guide,photo_guide,'/tools/','/','/etsy-product-photography/','/shopify-product-photography/']:
+for path in [merge_url,jpg_url,qr_url,compress_url,invoice_url,seat_url,photo_url,seat_guide,photo_guide,'/tools/','/','/etsy-product-photography/','/shopify-product-photography/']:
  if path in paths: modifications[path]=max('2026-12-31',modifications.get(path,''))
 (root/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+domain+path+'</loc>'+('<lastmod>'+modifications[path]+'</lastmod>' if path in modifications else '')+'</url>' for path in paths)+'</urlset>')
 (root/'rss.xml').write_text('<rss version="2.0"><channel><title>Promptmakers</title><link>'+domain+'/</link><description>Practical AI guides</description>'+''.join('<item><title>'+esc(p['title'])+'</title><link>'+domain+p['url']+'</link><guid>'+domain+p['url']+'</guid><description>'+esc(p['description'])+'</description><pubDate>'+email.utils.formatdate(datetime.datetime.fromisoformat(p['date']+'T08:00:00+00:00').timestamp(),usegmt=True)+'</pubDate></item>' for p in posts)+'</channel></rss>')

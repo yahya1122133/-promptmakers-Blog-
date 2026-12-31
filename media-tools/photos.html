@@ -1,0 +1,38 @@
+<div class="pmkit" id="pdfkit" data-mode="photos">
+<a class="crumb" href="/tools/">← Free tools</a>
+<h1>JPG to PDF <em>without cropping</em></h1>
+<p class="introcopy">Turn photos, receipts and scans into one PDF. Put one image on each page, rotate sideways shots and choose A4, US Letter or a custom fit. No account, watermark or file upload. Everything runs in this tab.</p>
+<div class="work"><section>
+<h2>1. Choose your files</h2>
+<label class="drop" id="pdrop">Drop files here or browse<input type="file" multiple id="pickpdf" accept="image/jpeg,image/png,image/webp"></label>
+<p class="note">Up to 15 JPG, PNG or WebP images · 40 MB total · 24 megapixels per photo. Use still images.</p>
+<div class="acts"><button id="samplepdf">Try a sample</button><button id="resetpdf">Clear files</button></div>
+<div id="pqueue"></div>
+</section><section class="result">
+<h2>2. Make your PDF</h2>
+<p id="pcount">No files selected</p>
+<label>Page size<select id="psize"><option value="a4">A4</option><option value="letter">US Letter</option><option value="fit">Fit page to image</option></select></label>
+<label>Orientation<select id="porient"><option value="auto">Auto for each photo</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+<label>White margin<select id="pmargin"><option value="28.35">10 mm</option><option value="0">None</option><option value="56.7">20 mm</option></select></label>
+<label>Output quality<select id="pquality"><option value="high">High · up to 3600 px</option><option value="small">Smaller file · up to 1600 px</option></select></label>
+<label>Download name<input id="pname" maxlength="80" autocomplete="off" value="photos"></label>
+<button class="save" id="buildpdf" disabled>Convert to PDF</button>
+<p class="note" id="pmessage" role="status" aria-live="polite">Choose files to begin.</p>
+<div class="acts" id="presult" hidden><a id="psave" class="save" download>Download PDF</a><a id="pview" target="_blank" rel="noopener">Open PDF ↗</a></div>
+<p class="note">Changing the order or settings clears the previous result. Download your PDF before leaving.</p>
+</section></div>
+<div class="read"><h2>How do I put several images in one PDF?</h2><p>Choose photos together or add them in batches. Use Move up or Move down to arrange them. Rotate images if needed, then convert and open the PDF to check the order.</p>
+<h2>Which size is best for receipts?</h2><p>Try A4 with automatic orientation for mixed photos. Choose Fit page to image with no margin for a page shaped like the original. Fit uses 150 pixels per inch after resizing. The image is never stretched or cropped.</p>
+<h2>Will the file be smaller?</h2><p>Photos are re-encoded as JPEG on white. Smaller file mode reduces resolution and quality, so check small print before sharing. The PDF contains pictures, not searchable OCR text.</p><p>Already have a PDF? <a href="/tools/merge-pdf/">Merge your photos PDF with other documents</a>.</p>
+<p><a href="/tools/free-invoice-generator/">Free invoice generator</a> · <a href="/tools/image-compressor/">Image compressor</a> · <a href="/assets/pdf-lib-license.txt">PDF library licence</a></p></div></div>
+<style>
+#pdfkit .result label{color:white}
+#pdfkit #pqueue section{border-top:1px solid #ccd8cc;padding:18px 0 2px;overflow-wrap:anywhere}
+#pdfkit #pqueue img{max-height:95px;max-width:100%;display:block;margin:8px 0;object-fit:contain}
+#pdfkit #pqueue .acts{gap:6px}
+#pdfkit #pqueue button{font-size:14px;padding:9px 12px}
+#pdfkit #pmessage{margin:16px 0;font-size:16px}
+#pdfkit #pcount{font-variant-numeric:tabular-nums;color:#dcf4a8}
+#pdfkit .result{align-self:stretch}
+#pdfkit #pmessage[data-error="yes"]{color:#ffdbb6}
+</style>

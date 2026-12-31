@@ -1,0 +1,35 @@
+<div class="pmkit" id="pdfkit" data-mode="merge">
+<a class="crumb" href="/tools/">← Free tools</a>
+<h1>Merge PDF files <em>in your browser</em></h1>
+<p class="introcopy">Combine PDFs in the order you choose. Keep all pages or select specific ranges from each document. No account, watermark or file upload. Everything runs in this tab.</p>
+<div class="work"><section>
+<h2>1. Choose your files</h2>
+<label class="drop" id="pdrop">Drop files here or browse<input type="file" multiple id="pickpdf" accept=".pdf,application/pdf"></label>
+<p class="note">Up to 15 ordinary PDFs · 40 MB total · 250 output pages. Use trusted, unencrypted files without signatures or forms.</p>
+<div class="acts"><button id="samplepdf">Try a sample</button><button id="resetpdf">Clear files</button></div>
+<div id="pqueue"></div>
+</section><section class="result">
+<h2>2. Make your PDF</h2>
+<p id="pcount">No files selected</p>
+<p class="note">Leave page ranges blank to keep every page. For example, enter 1, 3-5 to keep four pages. You can rotate each document before merging.</p>
+<label>Download name<input id="pname" maxlength="80" autocomplete="off" value="merged"></label>
+<button class="save" id="buildpdf" disabled>Merge PDFs</button>
+<p class="note" id="pmessage" role="status" aria-live="polite">Choose files to begin.</p>
+<div class="acts" id="presult" hidden><a id="psave" class="save" download>Download PDF</a><a id="pview" target="_blank" rel="noopener">Open PDF ↗</a></div>
+<p class="note">Changing the order or settings clears the previous result. Download your PDF before leaving.</p>
+</section></div>
+<div class="read"><h2>How to merge two PDFs</h2><p>Choose your files and move the cover document to the top. Use the page numbers in the PDF viewer, starting at 1. Select Merge PDFs, open the result to check it and download your copy.</p>
+<h2>Can I combine selected pages?</h2><p>Yes. If a quote has a cover, six pages of details and a final summary, enter <strong>1, 8</strong> to keep just the cover and summary. Use a second file for a separate attachment. Only include information you intend to share.</p>
+<h2>Which files should I leave out?</h2><p>Use flat documents. This tool omits annotations, links and bookmarks. It cannot preserve signatures or fillable forms. Never rely on page selection or annotations to redact sensitive data. Keep the originals and check the output before sending.</p><p>Starting with photos? <a href="/tools/jpg-to-pdf/">Convert JPG images to PDF first</a>.</p>
+<p><a href="/tools/free-invoice-generator/">Free invoice generator</a> · <a href="/tools/image-compressor/">Image compressor</a> · <a href="/assets/pdf-lib-license.txt">PDF library licence</a></p></div></div>
+<style>
+#pdfkit .result label{color:white}
+#pdfkit #pqueue section{border-top:1px solid #ccd8cc;padding:18px 0 2px;overflow-wrap:anywhere}
+#pdfkit #pqueue img{max-height:95px;max-width:100%;display:block;margin:8px 0;object-fit:contain}
+#pdfkit #pqueue .acts{gap:6px}
+#pdfkit #pqueue button{font-size:14px;padding:9px 12px}
+#pdfkit #pmessage{margin:16px 0;font-size:16px}
+#pdfkit #pcount{font-variant-numeric:tabular-nums;color:#dcf4a8}
+#pdfkit .result{align-self:stretch}
+#pdfkit #pmessage[data-error="yes"]{color:#ffdbb6}
+</style>
