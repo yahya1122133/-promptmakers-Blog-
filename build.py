@@ -9,6 +9,7 @@ old=json.loads((root/'search-data.json').read_text())
 pics='ai-prompts-hero ai-tools-comparison-2025 chatgpt-business-prompts ai-agents-guide advanced-prompt-techniques ai-prompts-hero prompt-engineering-basics clear-framework prompt-templates ai-model-comparison'.split()
 import prompt_tools
 featured={
+ 'ai-product-photo-pricing-subscription-vs-pay-per-image':('teapot31','Coral teapot, three photo proofs with one marked as approved, and a mint calculator on a plum surface'),
  'shopify-variant-images-wrong-colour-csv':('hats30','Forest green and lemon yellow knitted hats beside their matching product photos on a blue surface'),
  'etsy-listing-video-ideas-shot-list':('pouch29','Phone on a tripod filming an orange corduroy pencil case with three pencils against a lilac backdrop'),
  'remove-white-halo-product-photo-background':('edge28','Two pink bottles on teal. Arrows point to a white fringe on the left cutout and a clean edge on the right, with the white label preserved.'),
