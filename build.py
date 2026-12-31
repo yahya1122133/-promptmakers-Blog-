@@ -61,7 +61,66 @@ analytics=re.search(r'<script async src="https://www.googletagmanager.*?</script
 nav='<nav><a class="brand" href="/"><img src="/pm-eight.png" width="36" height="36" alt="">Promptmakers</a><a href="/tools/">Tools</a> · <a href="/blog/">Guides</a><a href="/resources/">Resources</a><a class="btn" href="https://promptmakers.app/studio?via=blog">Open app ↗</a></nav>'
 foot='<footer><span class="brand"><img src="/pm-eight.png" width="28" height="28" alt="">Promptmakers</span>© 2026 <a href="/about/">About</a><a href="/authors/">Authors</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/rss.xml">RSS</a></footer>'
 newsletter_notice = '''<style>#check-inbox{display:none}#check-inbox:target{display:block;background:#e4f5ed;color:#143e32;padding:18px;border-radius:14px;scroll-margin-top:100px;margin:12px 0}</style><aside id="check-inbox" aria-label="Next step"><strong>Check your inbox to finish subscribing.</strong> Click the link in “Confirm your subscription” to join Promptmakers Weekly. If it’s missing, check your spam folder. <a href="/" style="color:inherit;text-decoration:underline">Dismiss</a></aside>'''
+# Free calculators are independent of article content and paid Studio.
+seat_url='/tools/chatgpt-business-seat-calculator/'
+photo_url='/tools/product-photo-cost-calculator/'
+seat_guide='/blog/chatgpt-business-one-seat-vs-plus/'
+photo_guide='/blog/ai-product-photo-pricing-subscription-vs-pay-per-image/'
+seat_link='<a href="'+seat_url+'">ChatGPT Business seat calculator</a>'
+photo_link='<a href="'+photo_url+'">Product photo cost calculator</a>'
+calc_style="""<style>
+#cost-box{padding:clamp(15px,4vw,32px);background:#e3efe5;color:#132e28;border-radius:22px;margin:24px 0}
+#cost-box .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+#cost-box label{font:600 16px/1.4 system-ui;display:flex;flex-direction:column;justify-content:space-between;gap:7px}
+#cost-box input{width:100%;background:white;border-radius:10px;border:1px solid #678775;padding:12px}
+#cost-box input:invalid{outline:2px solid #b13829}
+#cost-box output{display:block;background:#153e31;color:white;padding:20px;border-radius:14px;margin:20px 0;font:500 18px/1.6 system-ui}
+#cost-box button{cursor:pointer;font-size:16px}
+</style>"""
+calc_script="""<script>(function(){
+ const panel=document.getElementById('cost-box'), seats=panel.dataset.kind==='seats'
+ const fields=Array.from(panel.querySelectorAll('input')), result=panel.querySelector('output')
+ function money(x){return x.toLocaleString('en-US',{style:'currency',currency:seats?'USD':'GBP'})}
+ function refresh(){
+  if(fields.some(f=>!f.validity.valid||!Number.isFinite(f.valueAsNumber))){
+   result.textContent='Check the highlighted fields. Use whole numbers for counts and up to two decimals for costs.';return
+  }
+  const [a,b,c,d,e]=fields.map(f=>f.valueAsNumber)
+  if(seats){
+   const monthly=25*a+125*b, annual=12*(20*a+100*b)
+   if(a+b<1||a+b>200){result.textContent='Choose between 1 and 200 paid seats in total.';return}
+   const gap=monthly*d-annual
+   result.textContent='Monthly billing: '+money(monthly)+'/month, or '+money(monthly*d)+' over '+d+' months. Annual commitment: '+money(annual)+' for one year. '+(gap===0?'Same cost.':(gap>0?'Annual':'Monthly')+' costs '+money(Math.abs(gap))+' less for this comparison.')+' Keeping separate personal plans adds '+money(c*d)+' over '+d+' months.'
+  }else{
+   const total=a+b*c+d*e/60
+   const count=fields[5].valueAsNumber
+   result.textContent='Total: '+money(total)+' including '+money(d*e/60)+' in review time. '+(count?money(total/count)+' per approved image.':'Enter at least one approved image to calculate a unit cost.')
+  }
+ }
+ panel.addEventListener('input',refresh)
+ panel.querySelector('button').onclick=()=>{fields.forEach(f=>f.value=f.defaultValue);refresh()}
+ refresh()
+})()</script>"""
+def calculator(kind,title,intro,fields,notes):
+ parts=[]
+ for label,value,minimum,maximum,step in fields:
+  parts.append(f'<label>{esc(label)}<input type="number" required min="{minimum}" max="{maximum}" step="{step}" value="{value}"></label>')
+ return calc_style+f"""<article><a href="/tools/">← All free tools</a><h1>{esc(title)}</h1><p>{intro}</p>
+ <small>Free · No sign-in · Calculated in your browser</small>
+ <section id="cost-box" data-kind="{kind}" aria-label="Cost calculator"><div class="fields">{''.join(parts)}</div>
+ <output aria-live="polite">Enable JavaScript to calculate your own figures.</output>
+ <button type="button">Reset example</button></section>{notes}</article>"""+calc_script
+
 def write(url,title,desc,body,p=None):
+ if url=='/tools/':
+  body+='<section><h2>Free calculators</h2><p>'+seat_link+' · Compare team plans and annual commitments.</p><p>'+photo_link+' · Include rejected edits and review time.</p></section>'
+ if url==seat_guide:
+  body=body.replace('</article>','<p>Planning for more than one person? Use the '+seat_link+' to compare monthly and annual totals.</p></article>',1)
+ if url==photo_guide or url in ('/etsy-product-photography/','/shopify-product-photography/'):
+  promo='<p>Budget for the shots you can actually use with the '+photo_link+'.</p>'
+  body=body.replace('</article>',promo+'</article>',1) if '</article>' in body else body+promo
+ if url=='/':
+  body=body.replace('<h2 id="tools">','<p><strong>Free calculators</strong> · '+seat_link+' · '+photo_link+'</p><h2 id="tools">',1)
  full=domain+url
  image=domain+(p or posts[0])['pic']
  if url==sellers.gallery or url.endswith('-product-photography/'):image=domain+'/images/products.webp'
@@ -106,6 +165,26 @@ hero+='<h2 id="tools">Free AI prompt generators</h2>'+prompt_tools.cards()+'<p>P
 hero+=sellers.promo+'<p><a href="/zh-cn/" lang="zh-CN">中文商品摄影提示词</a></p>'
 sellers.generate(write)
 prompt_tools.generate(write)
+write(seat_url,'ChatGPT Business seat calculator for monthly and annual costs',
+ 'Compare ChatGPT Business Standard and Premium seat costs for 1 to 200 people. Check the annual commitment and personal plans you still pay for.',
+ calculator('seats','ChatGPT Business seat calculator',
+ 'How much would you pay for one seat, five seats or a mix? Compare monthly payments for the months you need with the cost of a full year. All prices are in US dollars.',
+ [('Standard seats',1,0,200,1),('Premium seats',0,0,200,1),('Separate personal plans, total USD/month',0,0,100000,0.01),('Months needed',12,1,12,1)],
+ """<h2>What does five Standard seats mean?</h2><p>Five Standard seats give five people access. At $25 per seat, they cost $125 per month. Annual billing costs $1,200 for all five. For an eight-month project, monthly payments total $1,000, saving $200 compared with buying a year.</p>
+ <h2>Can I buy one seat?</h2><p>Regular paid signup starts at one paid seat. Standard is $25 monthly or $20 per month billed annually. Premium is $125 monthly or $100 per month billed annually. For either seat type, nine monthly payments cost less than a year. From ten months, annual billing costs less.</p>
+ <p>Rates checked 31 December 2026 against <a href="https://help.openai.com/en/articles/8980713-sign-up-for-chatgpt-business">OpenAI’s signup guide</a>. Assumes fixed seat counts. Excludes tax, credits, trials, currency conversion and mid-cycle changes. Check your checkout total.</p>
+ <p><a href="/blog/chatgpt-business-one-seat-vs-plus/">Should one person keep Plus or switch to Business?</a></p>"""))
+write(photo_url,'Product photo cost calculator for sellers and creators',
+ 'Calculate the cost per approved product photo with editing fees, rejected images and review time. Compare your Etsy, Shopify or social campaign budgets.',
+ calculator('photos','Product photo cost calculator',
+ 'What does a usable photo really cost? Use one project or billing period for every field. Enter only charges outside your fixed fee as paid extras. Replace the example figures with your costs.',
+ [('Fixed project or plan cost (£)',12,0,1000000,0.01),('Extra paid attempts, including rejects',6,0,1000000,1),('Price per extra attempt (£)',0.5,0,1000000,0.01),('Total review time (minutes)',30,0,1000000,1),('Value of your time (£/hour)',20,0,1000000,0.01),('Approved images',10,0,1000000,1)],
+ """<h2>Why count approved images?</h2><p>A £12 plan plus six 50p extras costs £15. Half an hour of checks at £20 an hour adds £10. That makes £2.50 each for ten approved images, or £5 each if only five pass.</p>
+ <h2>What should count as approved?</h2><ul><li><a href="/etsy-product-photography/">Etsy sellers</a> can check the thumbnail crop and handmade details.</li><li><a href="/shopify-product-photography/">Shopify shops</a> can match each image to its colour variant.</li><li>Creators can count only images that fit the final social crop and leave room for text.</li></ul>
+ <p>Compare the same brief twice. Include unused credits in the fixed fee and count review time for rejected work too.</p>
+ <p><a href="/blog/ai-product-photo-pricing-subscription-vs-pay-per-image/">Compare subscriptions with pay-per-image pricing</a></p>
+ <a class="btn" href="https://promptmakers.app/studio?via=blog#advert">Preview text on a photo free ↗</a>"""))
+
 form='''<form name="newsletter" method="POST" data-netlify="true" action="/thank-you.html"><h2>Join the Promptmakers mailing list</h2><p class="signup-note">Sign up for new guides and updates. See how we use your email in our privacy policy.</p><input type="hidden" name="form-name" value="newsletter"><label for="newsletter-email">Email address</label><input id="newsletter-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com"> <button class="btn">Subscribe</button> <a href="/privacy/">Privacy policy</a></form>'''
 # Optional hosted double opt-in. The public form link is the only setting.
 import os
@@ -146,6 +225,8 @@ for path in paths:
   modifications[path]=latest_post
  elif path.startswith('/tools/'):
   modifications[path]=tool_update
+for path in [seat_url,photo_url,seat_guide,photo_guide,'/tools/','/','/etsy-product-photography/','/shopify-product-photography/']:
+ if path in paths: modifications[path]=max('2026-12-31',modifications.get(path,''))
 (root/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+domain+path+'</loc>'+('<lastmod>'+modifications[path]+'</lastmod>' if path in modifications else '')+'</url>' for path in paths)+'</urlset>')
 (root/'rss.xml').write_text('<rss version="2.0"><channel><title>Promptmakers</title><link>'+domain+'/</link><description>Practical AI guides</description>'+''.join('<item><title>'+esc(p['title'])+'</title><link>'+domain+p['url']+'</link><guid>'+domain+p['url']+'</guid><description>'+esc(p['description'])+'</description><pubDate>'+email.utils.formatdate(datetime.datetime.fromisoformat(p['date']+'T08:00:00+00:00').timestamp(),usegmt=True)+'</pubDate></item>' for p in posts)+'</channel></rss>')
 
