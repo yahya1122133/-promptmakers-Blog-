@@ -1,0 +1,28 @@
+<div class="pmkit">
+<a class="crumb" href="/tools/">← Free tools</a>
+<h1>Free QR code generator <em>with or without a logo</em></h1>
+<p class="introcopy">Create a static code for a website, menu, portfolio or text. No sign-up, redirect service, watermark or subscription. Your code stays in your browser.</p>
+<div class="work">
+<section>
+<h2>What should the code open?</h2>
+<label>Content type<select id="kind"><option value="url">Website link</option><option value="text">Plain text</option></select></label>
+<label><span id="qlabel">Website address</span><textarea id="payload" spellcheck="false" autocomplete="off" maxlength="1200" rows="3" placeholder="https://yourshop.com/menu"></textarea></label>
+<div class="pairing settings">
+<label>Code colour<select id="ink"><option value="#101010">Black</option><option value="#103f32">Forest green</option><option value="#162a58">Midnight blue</option><option value="#571b3a">Plum</option></select></label>
+<label>PNG resolution<select id="resolution"><option value="512">512 × 512</option><option value="1024" selected>1024 × 1024</option><option value="2048">2048 × 2048</option></select></label></div>
+<label>Optional logo · PNG or JPEG up to 2 MB<input type="file" accept="image/jpeg,image/png" id="logo"></label>
+<div class="acts"><button id="unlogo" hidden>Remove logo</button><button id="example">Try an example</button><button id="clear">Clear</button></div>
+<p class="note">Your logo is placed on a small white tile. Use a simple, high-contrast mark. Leave it blank for the easiest scanning.</p>
+<p id="qerror" role="alert" class="warn"></p>
+</section>
+<section class="result"><h2>Scan preview</h2>
+<p id="empty">Paste a link or choose “Try an example” to see the code here.</p>
+<canvas id="qrpic" hidden aria-label="Generated QR code"></canvas>
+<p id="encoded" aria-live="polite"></p>
+<div id="exports" hidden><div class="acts"><a id="png" class="save" download="qr-code.png">Download PNG</a><a id="svg" class="save" download="qr-code.svg">Download SVG</a></div>
+<p class="note">Scan this preview with your phone before printing. Check the destination carefully.</p></div></section>
+</div>
+<div class="read"><h2>Will my QR code expire?</h2><p>There is no trial or scan limit. The code contains the address or text shown in the preview. If your website moves, the printed code will still point to the old address. For a changing menu, use a page you control and update that page.</p>
+<h2>Which download should I use?</h2><p>Choose SVG for shop signs and packaging, or PNG for a social graphic. Keep the white border clear. Print one sample at the intended size and test it in real lighting. A logo can make a code harder to read even with high error correction.</p>
+<h2>Can I change the destination later?</h2><p>Changing the address here creates a new code. We do not track scans or provide editable redirects. For private text, remember that anyone who can see the code can read it.</p>
+<p><a href="/tools/image-compressor/">Compress an image</a> · <a href="/tools/free-invoice-generator/">Create an invoice</a> · <a href="/assets/pm-qr-license.txt">QR library licence</a></p></div></div>

@@ -1,0 +1,25 @@
+<div class="pmkit">
+<a href="/tools/" class="crumb">← Free tools</a>
+<h1>Free image compressor <em>to a target size</em></h1>
+<p class="introcopy">Shrink photos for a listing, portfolio or upload form. Pick a limit and compare the result before saving. No account, watermark or server upload.</p>
+<div class="work">
+<section>
+<h2>Choose your images</h2>
+<label class="drop" id="drop">Drop files here or choose up to 10 images<input type="file" id="files" multiple accept="image/jpeg,image/png,image/webp"></label>
+<p class="note">Still JPEG, PNG or WebP · up to 20 MB and 32 megapixels each. Animated files become still images.</p>
+<div class="acts presets"><button data-kb="100">100 KB</button><button data-kb="200">200 KB</button><button data-kb="500">500 KB</button><button data-kb="1000">1 MB</button></div>
+<div class="pairing settings"><label>Limit per image (KB)<input id="limit" type="number" min="5" max="20000" value="200" step="1"></label>
+<label>Save as<select id="format"><option value="jpeg">JPEG · white background</option><option value="webp">WebP · keeps transparency</option><option value="png">PNG · keeps transparency</option></select></label></div>
+<label>Maximum long edge<select id="edge"><option value="0">Original size if possible</option><option value="3000">3000 pixels</option><option value="2048">2048 pixels</option><option value="1600">1600 pixels</option><option value="1200">1200 pixels</option><option value="800">800 pixels</option></select></label>
+<div class="acts"><button id="run" class="run">Compress images</button><button id="demo">Try a sample</button><button id="reset">Clear</button></div>
+<p class="note">JPEG fills transparent areas with white. Choose WebP or PNG for a transparent logo. The tool can reduce dimensions to stay under the limit.</p>
+<p id="errors" class="warn" role="alert"></p></section>
+<section class="result"><h2>Before &amp; after</h2><p id="info" role="status">Choose a file or try a sample to compare size, dimensions and quality.</p><div id="items"></div></section>
+</div>
+<div class="read"><h2>How do I compress a photo below 200 KB?</h2>
+<p>Select 200 KB and JPEG, then compress. The tool tries different quality levels before reducing dimensions. Every finished file is checked against the limit in bytes. Here 1 KB means 1,000 bytes, and a 200 KB result must be smaller than 200,000 bytes.</p>
+<h2>Why did the dimensions change?</h2>
+<p>A very small file limit can make text or labels hard to read. For PNG we resize instead of changing quality. Compare your result at full size. If a form needs exact dimensions, check the reported width and height before uploading.</p>
+<h2>Which format is best for a shop?</h2><p>Use JPEG for photos on a solid background, WebP for smaller transparent images where supported, and PNG for sharp graphics. If a file already meets your settings, you can keep the original, including its existing metadata.</p>
+<p><a href="/etsy-product-photography/">Etsy photo guide</a> · <a href="/shopify-product-photography/">Shopify product photos</a> · <a href="/tools/qr-code-generator/">Create a QR code</a></p>
+<a class="btn" href="https://promptmakers.app/studio?via=blog#advert">Preview text on a product photo ↗</a></div></div>

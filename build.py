@@ -62,6 +62,10 @@ nav='<nav><a class="brand" href="/"><img src="/pm-eight.png" width="36" height="
 foot='<footer><span class="brand"><img src="/pm-eight.png" width="28" height="28" alt="">Promptmakers</span>© 2026 <a href="/about/">About</a><a href="/authors/">Authors</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/rss.xml">RSS</a></footer>'
 newsletter_notice = '''<style>#check-inbox{display:none}#check-inbox:target{display:block;background:#e4f5ed;color:#143e32;padding:18px;border-radius:14px;scroll-margin-top:100px;margin:12px 0}</style><aside id="check-inbox" aria-label="Next step"><strong>Check your inbox to finish subscribing.</strong> Click the link in “Confirm your subscription” to join Promptmakers Weekly. If it’s missing, check your spam folder. <a href="/" style="color:inherit;text-decoration:underline">Dismiss</a></aside>'''
 # Free calculators are independent of article content and paid Studio.
+qr_url='/tools/qr-code-generator/'
+compress_url='/tools/image-compressor/'
+private_tools=(qr_url,compress_url,'/tools/free-invoice-generator/')
+media_links='<a href="'+qr_url+'">QR code generator</a> · <a href="'+compress_url+'">Image compressor</a>'
 invoice_url='/tools/free-invoice-generator/'
 invoice_link='<a href="'+invoice_url+'">Free invoice generator</a>'
 seat_url='/tools/chatgpt-business-seat-calculator/'
@@ -115,17 +119,17 @@ def calculator(kind,title,intro,fields,notes):
 
 def write(url,title,desc,body,p=None):
  if url=='/tools/':
-  body=body.replace('<h1>Free AI prompt generators</h1>','<h1>Free tools for work and creativity</h1><p>'+invoice_link+' · '+seat_link+' · '+photo_link+'</p><h2>AI prompt generators</h2>')
-  title='Free tools: invoice generator, calculators and AI prompts'
-  desc='Create an invoice with or without a logo, compare costs and build AI prompts. Free browser tools with no sign-in.'
+  body=body.replace('<h1>Free AI prompt generators</h1>','<h1>Free tools for work and creativity</h1><p>'+media_links+'</p><p>'+invoice_link+' · '+seat_link+' · '+photo_link+'</p><h2>AI prompt generators</h2>')
+  title='Free QR code, image, invoice and AI tools'
+  desc='Make static QR codes, compress images to a size limit, create invoices, compare costs and build AI prompts. Free browser tools with no sign-in.'
   body+='<section><h2>Business documents</h2><p>'+invoice_link+' · Print or save a PDF with or without your logo.</p><h2>Free calculators</h2><p>'+seat_link+' · Compare team plans and annual commitments.</p><p>'+photo_link+' · Include rejected edits and review time.</p></section>'
  if url==seat_guide:
   body=body.replace('</article>','<p>Planning for more than one person? Use the '+seat_link+' to compare monthly and annual totals.</p></article>',1)
  if url==photo_guide or url in ('/etsy-product-photography/','/shopify-product-photography/'):
-  promo='<p>Budget for the shots you can actually use with the '+photo_link+'.</p>'
+  promo='<p><a href="'+compress_url+'">Compress product photos to an upload limit</a> or budget for the shots you can actually use with the '+photo_link+'.</p>'
   body=body.replace('</article>',promo+'</article>',1) if '</article>' in body else body+promo
  if url=='/':
-  body=body.replace('<h2 id="tools">','<p><strong>Business tools</strong> · '+invoice_link+' · '+seat_link+' · '+photo_link+'</p><h2 id="tools">',1)
+  body=body.replace('<h2 id="tools">','<p><strong>Image &amp; print tools</strong> · '+media_links+'</p><p><strong>Business tools</strong> · '+invoice_link+' · '+seat_link+' · '+photo_link+'</p><h2 id="tools">',1)
  full=domain+url
  image=domain+(p or posts[0])['pic']
  if url==sellers.gallery or url.endswith('-product-photography/'):image=domain+'/images/products.webp'
@@ -137,7 +141,7 @@ def write(url,title,desc,body,p=None):
   schema.update(author={'@type':'Organization','name':'Promptmakers','url':domain+'/authors/'},mainEntityOfPage=full,articleSection=p['topic'])
   schema['breadcrumb']={'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i,'name':name,'item':domain+path} for i,(name,path) in enumerate([('Home','/'),('Guides','/blog/'),(title,url)],1)]}
   schema.update(datePublished=p['date'],dateModified=p['updated'],publisher={'@type':'Organization','name':'Promptmakers'})
- page=f'''<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Promptmakers</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{full}"><meta property="og:title" content="{esc(title)}"><meta property="og:image" content="{image}"><meta property="og:url" content="{full}"><meta property="og:description" content="{esc(desc)}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" type="image/png" href="/pm-tab.png"><link rel="apple-touch-icon" href="/pm-eight.png"><meta name="theme-color" content="#153e31"><script type="application/ld+json">{json.dumps(schema).replace('<',r'LESSSIGN')}</script><style>{css}</style>{'' if url==invoice_url else analytics}<body>{nav}<main>{newsletter_notice if url=='/' else ''}{body}</main>{foot}<script>{'' if url==invoice_url else js}</script></body></html>'''
+ page=f'''<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Promptmakers</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{full}"><meta property="og:title" content="{esc(title)}"><meta property="og:image" content="{image}"><meta property="og:url" content="{full}"><meta property="og:description" content="{esc(desc)}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" type="image/png" href="/pm-tab.png"><link rel="apple-touch-icon" href="/pm-eight.png"><meta name="theme-color" content="#153e31"><script type="application/ld+json">{json.dumps(schema).replace('<',r'LESSSIGN')}</script><style>{css}</style>{'' if url in private_tools else analytics}<body>{nav}<main>{newsletter_notice if url=='/' else ''}{body}</main>{foot}<script>{'' if url in private_tools else js}</script></body></html>'''
  dest=root/url.strip('/')
  dest.mkdir(exist_ok=True,parents=True)
  (dest/'index.html').write_text(page)
@@ -170,6 +174,18 @@ hero+='<h2 id="tools">Free AI prompt generators</h2>'+prompt_tools.cards()+'<p>P
 hero+=sellers.promo+'<p><a href="/zh-cn/" lang="zh-CN">中文商品摄影提示词</a></p>'
 sellers.generate(write)
 prompt_tools.generate(write)
+# Keep utility inputs in the browser. Serve scripts and examples from this site.
+kit=Path('media-tools')
+assets=root/'assets'
+assets.mkdir(parents=True,exist_ok=True)
+for file in ['pm-qr-license.txt','pm-qr-v1.js','pm-compress-v1.js']:
+ shutil.copyfile(kit/file,assets/file)
+def media_tool(name):
+ return '<style>'+ (kit/'tools.css').read_text()+'</style>'+(kit/(name+'.html')).read_text()+'<noscript>Please enable JavaScript to run this tool locally.</noscript><script src="/assets/pm-'+name+'-v1.js"></script>'
+write(qr_url,'Free QR Code Generator with Logo – Static PNG & SVG',
+ 'Create a static QR code for a link or text. Add a logo or keep it simple. Download a PNG or SVG with no redirect service, account or watermark.',media_tool('qr'))
+write(compress_url,'Free Image Compressor to 100 KB, 200 KB or 500 KB',
+ 'Compress JPG, PNG and WebP images to a custom size limit. Check quality, dimensions and final bytes. Batch process up to ten photos in your browser.',media_tool('compress'))
 write(invoice_url,'Free invoice generator with optional logo | Print or save PDF',
  'Make an invoice in your browser. Add your logo or leave it off, enter line items, choose a currency and save as PDF. No account or watermark.',
  r"""<style>
@@ -390,7 +406,7 @@ for path in paths:
   modifications[path]=latest_post
  elif path.startswith('/tools/'):
   modifications[path]=tool_update
-for path in [invoice_url,seat_url,photo_url,seat_guide,photo_guide,'/tools/','/','/etsy-product-photography/','/shopify-product-photography/']:
+for path in [qr_url,compress_url,invoice_url,seat_url,photo_url,seat_guide,photo_guide,'/tools/','/','/etsy-product-photography/','/shopify-product-photography/']:
  if path in paths: modifications[path]=max('2026-12-31',modifications.get(path,''))
 (root/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+domain+path+'</loc>'+('<lastmod>'+modifications[path]+'</lastmod>' if path in modifications else '')+'</url>' for path in paths)+'</urlset>')
 (root/'rss.xml').write_text('<rss version="2.0"><channel><title>Promptmakers</title><link>'+domain+'/</link><description>Practical AI guides</description>'+''.join('<item><title>'+esc(p['title'])+'</title><link>'+domain+p['url']+'</link><guid>'+domain+p['url']+'</guid><description>'+esc(p['description'])+'</description><pubDate>'+email.utils.formatdate(datetime.datetime.fromisoformat(p['date']+'T08:00:00+00:00').timestamp(),usegmt=True)+'</pubDate></item>' for p in posts)+'</channel></rss>')
