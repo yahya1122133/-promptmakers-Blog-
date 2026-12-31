@@ -66,9 +66,11 @@ qr_url='/tools/qr-code-generator/'
 compress_url='/tools/image-compressor/'
 merge_url='/tools/merge-pdf/'
 jpg_url='/tools/jpg-to-pdf/'
-pdf_links='<a href="'+merge_url+'">Merge PDF files</a> · <a href="'+jpg_url+'">JPG to PDF</a>'
-private_tools=(merge_url,jpg_url,qr_url,compress_url,'/tools/free-invoice-generator/')
-media_links='<a href="'+qr_url+'">QR code generator</a> · <a href="'+compress_url+'">Image compressor</a>'
+pdf_links='<a href="'+merge_url+'">Merge PDF files</a> · <a href="'+jpg_url+'">JPG to PDF</a> · <a href="'+shrink_url+'">Compress PDF</a>'
+shrink_url='/tools/compress-pdf/'
+resize_url='/tools/image-resizer/'
+private_tools=(shrink_url,resize_url,merge_url,jpg_url,qr_url,compress_url,'/tools/free-invoice-generator/')
+media_links='<a href="'+qr_url+'">QR code generator</a> · <a href="'+compress_url+'">Image compressor</a> · <a href="'+resize_url+'">Image resizer</a>'
 invoice_url='/tools/free-invoice-generator/'
 invoice_link='<a href="'+invoice_url+'">Free invoice generator</a>'
 seat_url='/tools/chatgpt-business-seat-calculator/'
@@ -191,6 +193,14 @@ shutil.copyfile(kit/'pdf-lib-license.txt',assets/'pdf-lib-license.txt')
 shutil.copyfile(kit/'pdf-tools.js',assets/'pdf-tools-1.js')
 def pdf_tool(name):
  return '<style>'+(kit/'tools.css').read_text()+'</style>'+(kit/(name+'.html')).read_text()+'<noscript>Enable JavaScript to work with files locally.</noscript><script src="/assets/pdf-lib-1.17.1.min.js"></script><script src="/assets/pdf-tools-1.js"></script>'
+shutil.copyfile(kit/'size-tools.js',assets/'size-tools-1.js')
+def size_tool(name):
+ lib='<script src="/assets/pdf-lib-1.17.1.min.js"></script>' if name=='shrink' else ''
+ return '<style>'+(kit/'tools.css').read_text()+'</style>'+(kit/(name+'.html')).read_text()+'<noscript>Enable JavaScript to process your file locally.</noscript>'+lib+'<script src="/assets/size-tools-1.js"></script>'
+write(shrink_url,'Free PDF Compressor – Target 200 KB, 500 KB or 1 MB',
+ 'Compress a PDF in your browser. Reduce JPEG photos and compare actual file sizes without turning text into pictures. No file uploads or account.',size_tool('shrink'))
+write(resize_url,'Free Image Resizer – Resize JPG, PNG and WebP by Pixels',
+ 'Resize images to exact dimensions. Lock proportions, crop or add borders for social posts and product images. No watermark, sign-in or upload.',size_tool('resize'))
 write(merge_url,'Merge PDF Files Free – Reorder, Rotate and Choose Pages',
  'Combine PDF files in your browser. Reorder documents, select page ranges and rotate pages. No uploads, sign-in or watermark.',pdf_tool('merge'))
 write(jpg_url,'JPG to PDF Converter Free – Combine Photos into One PDF',
@@ -419,7 +429,7 @@ for path in paths:
   modifications[path]=latest_post
  elif path.startswith('/tools/'):
   modifications[path]=tool_update
-for path in [merge_url,jpg_url,qr_url,compress_url,invoice_url,seat_url,photo_url,seat_guide,photo_guide,'/tools/','/','/etsy-product-photography/','/shopify-product-photography/']:
+for path in [shrink_url,resize_url,merge_url,jpg_url,qr_url,compress_url,invoice_url,seat_url,photo_url,seat_guide,photo_guide,'/tools/','/','/etsy-product-photography/','/shopify-product-photography/']:
  if path in paths: modifications[path]=max('2026-12-31',modifications.get(path,''))
 (root/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+domain+path+'</loc>'+('<lastmod>'+modifications[path]+'</lastmod>' if path in modifications else '')+'</url>' for path in paths)+'</urlset>')
 (root/'rss.xml').write_text('<rss version="2.0"><channel><title>Promptmakers</title><link>'+domain+'/</link><description>Practical AI guides</description>'+''.join('<item><title>'+esc(p['title'])+'</title><link>'+domain+p['url']+'</link><guid>'+domain+p['url']+'</guid><description>'+esc(p['description'])+'</description><pubDate>'+email.utils.formatdate(datetime.datetime.fromisoformat(p['date']+'T08:00:00+00:00').timestamp(),usegmt=True)+'</pubDate></item>' for p in posts)+'</channel></rss>')

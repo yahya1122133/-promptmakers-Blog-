@@ -1,0 +1,36 @@
+<div class="pmkit" id="sizekit" data-mode="pdf">
+<a class="crumb" href="/tools/">← Free tools</a>
+<h1>Compress PDF <em>to a smaller file</em></h1>
+<p class="introcopy">Set an upload limit or choose a quality level. Reduce embedded JPEG photos while keeping text as text. Free, with no sign-in, upload or watermark.</p>
+<div class="work"><section>
+<h2>1. Choose a file</h2>
+<label class="drop" id="sdrop">Drop your file here or browse<input id="spick" type="file" accept="application/pdf,.pdf"></label>
+<div class="acts"><button id="sdemo">Try a sample</button><button id="sreset">Clear file</button></div>
+<p class="note" id="sfile">One ordinary PDF · up to 25 MB and 150 pages. No encrypted files, signatures or forms.</p>
+<div id="settings"><h2>Compression settings</h2>
+<div class="acts presets"><button data-k="200">200 KB</button><button data-k="500">500 KB</button><button data-k="1000">1 MB</button><button data-k="2000">2 MB</button></div>
+<label>Optional target in KB<input id="starget" type="number" min="10" max="25000" step="1" placeholder="No fixed limit"></label>
+<label>Compression method<select id="squality"><option value="auto">Balanced · smaller photos</option><option value="strong">Strong · lower image quality</option><option value="lossless">Structure only · leave photos unchanged</option></select></label>
+<p class="note">Targets are best effort. We show the actual byte count and keep the original if a rewrite is larger.</p></div>
+<button class="run" id="srun" disabled>Compress PDF</button>
+</section><section class="result">
+<h2>2. Check your result</h2>
+<div id="svisual"></div>
+<p id="sstatus" aria-live="polite">Choose a file or try the sample to begin.</p>
+<div class="acts" id="sdone" hidden><a class="save" id="ssave" download>Download</a><a target="_blank" rel="noopener" id="sopen">Open result ↗</a></div>
+<p class="note">Open the file and check each page before submitting it. A smaller file may have less detail in scans or photos.</p>
+</section></div>
+<div class="read"><h2>How do I get a PDF under 1 MB?</h2><p>Select 1 MB, choose Balanced and compress. We check the finished file against 1,000,000 bytes. If the photos can shrink further, the tool tries lower resolutions to meet your limit. A missed target is clearly marked.</p>
+<h2>Why did my PDF barely change?</h2><p>Some documents are already compressed. The tool packs PDF objects and can re-encode ordinary RGB and greyscale JPEG images. It leaves unsupported images, including masked or CMYK photos, alone. Fonts and graphics can still take up space.</p>
+<h2>Is this suitable for official documents?</h2><p>Use trusted, unsigned PDFs only. Keep your originals. This tool does not remove sensitive content, validate signatures or certify files. For text-heavy documents try Structure only. If you only need a few pages, <a href="/tools/merge-pdf/">select pages with the PDF merger</a>.</p><p><a href="/tools/jpg-to-pdf/">Convert photos to PDF</a> · <a href="/assets/pdf-lib-license.txt">PDF library licence</a></p></div></div>
+<style>
+#sizekit .result canvas{display:block;background:repeating-conic-gradient(#fff 0 25%,#e4e4e4 0 50%) 50%/20px 20px;max-width:100%;max-height:340px;width:auto;height:auto;margin:16px auto;object-fit:contain}
+#sizekit #sstatus{white-space:pre-line;line-height:1.7}
+#sizekit #sfile{overflow-wrap:anywhere}
+#sizekit #sstatus[data-error="true"]{color:#ffdaad}
+#sizekit .meter{background:#30594d;height:12px;border-radius:12px;margin:6px 0 18px;overflow:hidden}
+#sizekit .meter span{background:#ddf6af;height:100%;display:block;border-radius:inherit}
+#sizekit label.inline{display:flex;align-items:center;gap:10px}
+#sizekit .inline input{width:19px;height:19px;margin:0;accent-color:#153e31}
+#sizekit .result a{cursor:pointer}
+</style>
