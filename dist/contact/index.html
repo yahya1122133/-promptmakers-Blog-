@@ -446,9 +446,9 @@
                             <div class="contact-method">
                                 <div class="contact-icon">💼</div>
                                 <div class="contact-details">
-                                    <h3>Business & Consulting</h3>
-                                    <p><a href="mailto:business@promptmakers.app">business@promptmakers.app</a></p>
-                                    <p>Custom AI training, consulting services, and enterprise solutions</p>
+                                    <h3>Billing &amp; subscriptions</h3>
+                                    <p><a href="mailto:billing@promptmakers.app">billing@promptmakers.app</a></p>
+                                    <p>Subscriptions, invoices and image credits. Please leave out card details.</p>
                                 </div>
                             </div>
                             
@@ -456,7 +456,7 @@
                                 <div class="contact-icon">🤝</div>
                                 <div class="contact-details">
                                     <h3>Partnerships</h3>
-                                    <p><a href="mailto:partners@promptmakers.app">partners@promptmakers.app</a></p>
+                                    <p><a href="mailto:hello@promptmakers.app">hello@promptmakers.app</a></p>
                                     <p>Content collaboration, guest posting, and strategic partnerships</p>
                                 </div>
                             </div>
@@ -465,8 +465,8 @@
                                 <div class="contact-icon">🐛</div>
                                 <div class="contact-details">
                                     <h3>Technical Support</h3>
-                                    <p><a href="mailto:support@promptmakers.app">support@promptmakers.app</a></p>
-                                    <p>Website issues, app bugs, and technical assistance</p>
+                                    <p><a href="mailto:help@promptmakers.app">help@promptmakers.app</a></p>
+                                    <p>Account access, photo uploads and technical issues. Never send passwords or verification codes.</p>
                                 </div>
                             </div>
                         </div>
@@ -493,7 +493,7 @@
                                     <option value="consulting">Consulting Services</option>
                                     <option value="partnership">Partnership Opportunity</option>
                                     <option value="feedback">Feedback</option>
-                                    <option value="technical">Technical Support</option>
+                                    <option value="billing">Billing and subscriptions</option><option value="technical">Technical Support</option>
                                     <option value="other">Other</option>
                                 </select>
                             </div>
@@ -731,13 +731,14 @@
                             recipientEmail = 'hello@promptmakers.app';
                             break;
                         case 'consulting':
-                            recipientEmail = 'business@promptmakers.app';
+                            recipientEmail = 'hello@promptmakers.app';
                             break;
                         case 'partnership':
-                            recipientEmail = 'partners@promptmakers.app';
+                            recipientEmail = 'hello@promptmakers.app';
                             break;
-                        case 'technical':
-                            recipientEmail = 'support@promptmakers.app';
+                        case 'billing': recipientEmail = 'billing@promptmakers.app'; break;
+                    case 'technical':
+                            recipientEmail = 'help@promptmakers.app';
                             break;
                         case 'feedback':
                             recipientEmail = 'hello@promptmakers.app';
