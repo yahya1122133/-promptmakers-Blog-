@@ -62,6 +62,8 @@ nav='<nav><a class="brand" href="/"><img src="/pm-eight.png" width="36" height="
 foot='<footer><span class="brand"><img src="/pm-eight.png" width="28" height="28" alt="">Promptmakers</span>© 2026 <a href="/about/">About</a><a href="/authors/">Authors</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/rss.xml">RSS</a></footer>'
 newsletter_notice = '''<style>#check-inbox{display:none}#check-inbox:target{display:block;background:#e4f5ed;color:#143e32;padding:18px;border-radius:14px;scroll-margin-top:100px;margin:12px 0}</style><aside id="check-inbox" aria-label="Next step"><strong>Check your inbox to finish subscribing.</strong> Click the link in “Confirm your subscription” to join Promptmakers Weekly. If it’s missing, check your spam folder. <a href="/" style="color:inherit;text-decoration:underline">Dismiss</a></aside>'''
 # Free calculators are independent of article content and paid Studio.
+invoice_url='/tools/free-invoice-generator/'
+invoice_link='<a href="'+invoice_url+'">Free invoice generator</a>'
 seat_url='/tools/chatgpt-business-seat-calculator/'
 photo_url='/tools/product-photo-cost-calculator/'
 seat_guide='/blog/chatgpt-business-one-seat-vs-plus/'
@@ -113,14 +115,17 @@ def calculator(kind,title,intro,fields,notes):
 
 def write(url,title,desc,body,p=None):
  if url=='/tools/':
-  body+='<section><h2>Free calculators</h2><p>'+seat_link+' · Compare team plans and annual commitments.</p><p>'+photo_link+' · Include rejected edits and review time.</p></section>'
+  body=body.replace('<h1>Free AI prompt generators</h1>','<h1>Free tools for work and creativity</h1><p>'+invoice_link+' · '+seat_link+' · '+photo_link+'</p><h2>AI prompt generators</h2>')
+  title='Free tools: invoice generator, calculators and AI prompts'
+  desc='Create an invoice with or without a logo, compare costs and build AI prompts. Free browser tools with no sign-in.'
+  body+='<section><h2>Business documents</h2><p>'+invoice_link+' · Print or save a PDF with or without your logo.</p><h2>Free calculators</h2><p>'+seat_link+' · Compare team plans and annual commitments.</p><p>'+photo_link+' · Include rejected edits and review time.</p></section>'
  if url==seat_guide:
   body=body.replace('</article>','<p>Planning for more than one person? Use the '+seat_link+' to compare monthly and annual totals.</p></article>',1)
  if url==photo_guide or url in ('/etsy-product-photography/','/shopify-product-photography/'):
   promo='<p>Budget for the shots you can actually use with the '+photo_link+'.</p>'
   body=body.replace('</article>',promo+'</article>',1) if '</article>' in body else body+promo
  if url=='/':
-  body=body.replace('<h2 id="tools">','<p><strong>Free calculators</strong> · '+seat_link+' · '+photo_link+'</p><h2 id="tools">',1)
+  body=body.replace('<h2 id="tools">','<p><strong>Business tools</strong> · '+invoice_link+' · '+seat_link+' · '+photo_link+'</p><h2 id="tools">',1)
  full=domain+url
  image=domain+(p or posts[0])['pic']
  if url==sellers.gallery or url.endswith('-product-photography/'):image=domain+'/images/products.webp'
@@ -132,7 +137,7 @@ def write(url,title,desc,body,p=None):
   schema.update(author={'@type':'Organization','name':'Promptmakers','url':domain+'/authors/'},mainEntityOfPage=full,articleSection=p['topic'])
   schema['breadcrumb']={'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i,'name':name,'item':domain+path} for i,(name,path) in enumerate([('Home','/'),('Guides','/blog/'),(title,url)],1)]}
   schema.update(datePublished=p['date'],dateModified=p['updated'],publisher={'@type':'Organization','name':'Promptmakers'})
- page=f'''<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Promptmakers</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{full}"><meta property="og:title" content="{esc(title)}"><meta property="og:image" content="{image}"><meta property="og:url" content="{full}"><meta property="og:description" content="{esc(desc)}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" type="image/png" href="/pm-tab.png"><link rel="apple-touch-icon" href="/pm-eight.png"><meta name="theme-color" content="#153e31"><script type="application/ld+json">{json.dumps(schema).replace('<',r'LESSSIGN')}</script><style>{css}</style>{analytics}<body>{nav}<main>{newsletter_notice if url=='/' else ''}{body}</main>{foot}<script>{js}</script></body></html>'''
+ page=f'''<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Promptmakers</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{full}"><meta property="og:title" content="{esc(title)}"><meta property="og:image" content="{image}"><meta property="og:url" content="{full}"><meta property="og:description" content="{esc(desc)}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" type="image/png" href="/pm-tab.png"><link rel="apple-touch-icon" href="/pm-eight.png"><meta name="theme-color" content="#153e31"><script type="application/ld+json">{json.dumps(schema).replace('<',r'LESSSIGN')}</script><style>{css}</style>{'' if url==invoice_url else analytics}<body>{nav}<main>{newsletter_notice if url=='/' else ''}{body}</main>{foot}<script>{'' if url==invoice_url else js}</script></body></html>'''
  dest=root/url.strip('/')
  dest.mkdir(exist_ok=True,parents=True)
  (dest/'index.html').write_text(page)
@@ -165,6 +170,166 @@ hero+='<h2 id="tools">Free AI prompt generators</h2>'+prompt_tools.cards()+'<p>P
 hero+=sellers.promo+'<p><a href="/zh-cn/" lang="zh-CN">中文商品摄影提示词</a></p>'
 sellers.generate(write)
 prompt_tools.generate(write)
+write(invoice_url,'Free invoice generator with optional logo | Print or save PDF',
+ 'Make an invoice in your browser. Add your logo or leave it off, enter line items, choose a currency and save as PDF. No account or watermark.',
+ r"""<style>
+#inv{max-width:940px;margin:38px auto;line-height:1.5}
+#inv h1{font:normal clamp(36px,6vw,68px)/1.03 Georgia,serif;margin:14px 0}
+#inv h2{font:600 22px/1.25 system-ui;margin:20px 0 10px}
+#inv .sheet{background:white;padding:clamp(14px,3vw,38px);border:1px solid #d7ded8;border-radius:18px;margin:22px 0}
+#inv .cols,#inv .line{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;margin:14px 0}
+#inv .line{grid-template-columns:minmax(0,2.6fr) minmax(80px,1fr) minmax(110px,1fr) auto;align-items:end;border-bottom:1px solid #dedede;padding:12px 0}
+#inv label{font:600 15px/1.5 system-ui;color:#284e42;min-width:0}
+#inv :is(input,textarea,select){border:1px solid #95aa9e;border-radius:9px;padding:10px;width:100%;min-width:0;margin:5px 0 0;background:#fafbf8;color:#142920;font:400 16px/1.4 system-ui}
+#inv button{cursor:pointer;margin:4px 4px 4px 0;min-height:44px;font-size:16px}
+#inv output{font-variant-numeric:tabular-nums;font-weight:700;display:block;overflow-wrap:anywhere}
+#inv .bill{background:#153e31;color:#fff;border-radius:14px;padding:18px;margin:18px 0}
+#inv .bill output{font:600 26px/1.4 system-ui}
+#inv img{max-width:150px;max-height:85px;object-fit:contain}
+#inv #paper{display:none}
+#inv [hidden]{display:none!important}
+#inv .warn{color:#913117}
+@media(max-width:680px){#inv .line{grid-template-columns:1fr 1fr}#inv .line label:first-child{grid-column:1/-1}}
+@media print{
+ @page{margin:16mm}
+ html,body,main,#inv{background:white!important;color:#111!important;margin:0!important;width:100%!important;max-width:none!important;padding:0!important}
+ body> :not(main),main> :not(#inv),#inv> :not(#paper){display:none!important}
+ #inv #paper{display:block;font:11pt/1.5 system-ui;overflow-wrap:anywhere}
+ #paper div{white-space:pre-wrap}
+ #paper img{float:right}
+ #paper table{border-collapse:collapse;width:100%;font:10pt/1.4 system-ui}
+ #paper th,#paper td{border-bottom:1px solid #ccc;text-align:right;padding:8px 4px;vertical-align:top}
+ #paper th:first-child,#paper td:first-child{text-align:left;width:46%;white-space:pre-wrap}
+ #paper tr,#paper .totals{break-inside:avoid}
+ #paper .totals{text-align:right;font-size:12pt;margin:18px 0}
+}
+</style>
+<section id="inv">
+<a href="/tools/">← Free tools</a>
+<h1>Free invoice generator</h1>
+<p>Create an invoice with or without your logo. No account or watermark. Choose <strong>Save as PDF</strong> in your print window and turn off browser headers and footers for a clean copy.</p>
+<p>The generator keeps your details in this tab. Save your invoice before closing or refreshing. We do not store a copy.</p>
+<div class="sheet" id="editor">
+<h2>Invoice details</h2>
+<div class="cols">
+<label>Invoice number<input id="ino" required maxlength="60" placeholder="INV-001"></label>
+<label>Currency<select id="currency"><option>GBP</option><option>USD</option><option>EUR</option><option>AED</option><option>SAR</option><option>CAD</option><option>AUD</option></select></label>
+<label>Invoice date<input id="issued" type="date" required></label>
+<label>Supply date<input id="supply" type="date" required></label>
+<label>Payment due<input id="due" type="date"></label>
+</div>
+<div class="cols"><label>From · legal name, address and contact<textarea id="seller" rows="4" required maxlength="700" spellcheck="false"></textarea></label>
+<label>Bill to · customer name and address<textarea id="buyer" rows="4" required maxlength="700" spellcheck="false"></textarea></label></div>
+<label>Optional logo · PNG or JPEG, up to 2 MB<input type="file" id="brandfile" accept="image/png,image/jpeg"></label>
+<img hidden id="brandpreview" alt="Your logo"><button type="button" hidden id="unbrand">Remove logo</button>
+<p role="status" class="warn" id="logoerror"></p>
+<h2>Items and services</h2><div id="lines"></div>
+<button type="button" id="moreline">+ Add item</button>
+<div class="cols"><label>Discount amount<input id="discount" type="number" min="0" max="100000000" step=".01" value="0" required></label>
+<label>Tax rate (%)<input id="rate" type="number" min="0" max="100" step=".01" value="0" required></label>
+<label>Tax registration number (optional)<input id="taxref" maxlength="70"></label></div>
+<label>Payment instructions or notes<textarea id="invnotes" rows="3" maxlength="1200" spellcheck="false" placeholder="How to pay, payment reference or agreed terms"></textarea></label>
+<div class="bill" aria-live="polite"><div id="breakdown"></div><output id="amount"></output></div>
+<button class="btn" id="printbill">Print or save PDF</button><button id="blankbill">Clear invoice</button>
+<p role="alert" id="issue" class="warn"></p>
+</div>
+<h2>Can I make an invoice without a logo?</h2><p>Yes. Leave the logo field empty. The invoice starts with your business details and includes no Promptmakers branding.</p>
+<h2>How are totals calculated?</h2><p>Each quantity times its unit price is rounded to two decimals. We subtract one fixed discount, then apply one tax rate to the balance. Changing currency changes the label only. For example, three edits at £20 each with a £5 discount and no tax come to £55.</p>
+<p>Use a unique invoice number and check your local requirements. This basic template does not cover every VAT or tax invoice requirement. <a href="https://www.gov.uk/invoicing-and-taking-payment-from-customers/invoices-what-they-must-include">UK invoice checklist</a></p>
+<p>Quoting for creative work? <a href="/tools/product-photo-cost-calculator/">Calculate your cost per approved photo</a>.</p>
+<section id="paper"></section></section><script>(()=>{
+const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),list=el('lines'),logo=el('brandpreview')
+let src='',ready=false
+const money=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:val('currency'),currencyDisplay:'code'}).format(n/100)
+function totals(items,off,rate){
+ const amounts=items.map(([qty,price])=>Math.floor((qty*price+50)/100))
+ const sub=amounts.reduce((a,b)=>a+b,0)
+ if(off>sub)return null
+ const tax=Number((BigInt(sub-off)*BigInt(rate)+5000n)/10000n)
+ return {amounts,sub,tax,total:sub-off+tax}
+}
+function add(){
+ const row=document.createElement('div')
+ row.className='line'
+ row.innerHTML='<label>Description<input required maxlength="250" placeholder="Product photography"></label><label>Quantity<input type="number" required min=".01" step=".01" max="10000" value="1"></label><label>Unit price<input type="number" required min="0" max="1000000" step=".01" value="0"></label><button type="button">Remove</button><output></output>'
+ list.append(row)
+ row.querySelector('button').onclick=()=>{row.remove();render()}
+ render()
+}
+function render(){
+ const rows=[...list.children]
+ rows.forEach(r=>{r.querySelector('button').disabled=rows.length===1;r.querySelector('output').textContent=''})
+ el('moreline').disabled=rows.length>=100
+ el('issue').textContent=''
+ el('breakdown').textContent=''
+ el('amount').textContent='Check the amounts entered.'
+ const inputs=[...el('editor').querySelectorAll('input[type=number]')]
+ if(inputs.some(i=>!i.validity.valid||!Number.isFinite(i.valueAsNumber)))return
+ const units=i=>Math.round(i.valueAsNumber*100)
+ const data=rows.map(r=>[...r.querySelectorAll('input')])
+ const off=units(el('discount')),rate=units(el('rate'))
+ const t=totals(data.map(r=>[units(r[1]),units(r[2])]),off,rate)
+ if(!t){el('amount').textContent='Discount exceeds the subtotal.';return}
+ rows.forEach((r,i)=>r.querySelector('output').textContent=money(t.amounts[i]))
+ const details=['Subtotal '+money(t.sub),'Discount '+money(off),'Tax ('+rate/100+'%) '+money(t.tax)]
+ el('breakdown').textContent=details.join(' · ')
+ el('amount').textContent='Total due '+money(t.total)
+ return {data,t,details}
+}
+function clearLogo(){
+ logo.hidden=true;logo.removeAttribute('src');el('unbrand').hidden=true
+ if(src)URL.revokeObjectURL(src)
+ src='';ready=false;el('brandfile').value='';el('logoerror').textContent=''
+}
+el('brandfile').onchange=async e=>{
+ const f=e.target.files[0];clearLogo()
+ if(!f)return
+ if(!['image/jpeg','image/png'].includes(f.type)||f.size>2000000){el('logoerror').textContent='Choose a PNG or JPEG under 2 MB.';return}
+ const url=URL.createObjectURL(f);src=url;logo.src=url;el('unbrand').hidden=false
+ try{await logo.decode();if(src!==url)return;ready=true;logo.hidden=false}
+ catch{if(src===url){clearLogo();el('logoerror').textContent='Cannot read this logo. Choose another image.'}}
+}
+function paper(){
+ const p=el('paper');p.replaceChildren()
+ const result=render()
+ function put(parent,tag,str){const n=document.createElement(tag);n.textContent=str;parent.append(n);return n}
+ if(!result||el('editor').querySelector(':invalid')||[...el('editor').querySelectorAll('[required]')].some(f=>!f.value.trim())||(src&&!ready)){put(p,'p','Complete your invoice before printing.');return false}
+ if(ready){const img=logo.cloneNode();img.removeAttribute('id');p.append(img)}
+ put(p,'h2','INVOICE · '+val('ino'))
+ put(p,'div','Issued '+val('issued')+'    Supply '+val('supply')+(val('due')?'    Due '+val('due'):''))
+ put(p,'h2','From');put(p,'div',val('seller')+(val('taxref')?'\nTax registration '+val('taxref'):''))
+ put(p,'h2','Bill to');put(p,'div',val('buyer'))
+ const table=put(p,'table',''),head=table.createTHead().insertRow()
+ for(const title of ['Description','Qty','Unit price','Amount'])put(head,'th',title)
+ const body=table.createTBody()
+ result.data.forEach(([name,q,u],i)=>{const row=body.insertRow();for(const v of [name.value,q.value,money(Math.round(u.valueAsNumber*100)),money(result.t.amounts[i])])put(row,'td',v)})
+ put(p,'div',[...result.details,el('amount').textContent].join('\n')).className='totals'
+ if(val('invnotes')){put(p,'h2','Payment and notes');put(p,'div',val('invnotes'))}
+ return true
+}
+el('printbill').onclick=()=>{
+ if(!paper()){
+ const f=el('editor').querySelector(':invalid');if(f)f.reportValidity()
+ el('issue').textContent='Check invoice number, dates, names, descriptions, logo and totals before printing.';return
+ }
+ window.print()
+}
+window.addEventListener('beforeprint',paper)
+window.addEventListener('afterprint',()=>el('paper').replaceChildren())
+el('unbrand').onclick=clearLogo
+el('moreline').onclick=()=>{add();list.lastElementChild.querySelector('input').focus()}
+el('editor').addEventListener('input',render)
+function reset(){
+ list.replaceChildren();el('paper').replaceChildren();clearLogo()
+ for(const f of el('editor').querySelectorAll('input,textarea'))f.value=f.defaultValue
+ el('currency').value='GBP'
+ const now=new Date()
+ el('issued').value=new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
+ add()
+}
+el('blankbill').onclick=()=>{if(confirm('Clear all invoice details and the logo?'))reset()}
+reset()
+})()</script>""")
 write(seat_url,'ChatGPT Business seat calculator for monthly and annual costs',
  'Compare ChatGPT Business Standard and Premium seat costs for 1 to 200 people. Check the annual commitment and personal plans you still pay for.',
  calculator('seats','ChatGPT Business seat calculator',
@@ -225,7 +390,7 @@ for path in paths:
   modifications[path]=latest_post
  elif path.startswith('/tools/'):
   modifications[path]=tool_update
-for path in [seat_url,photo_url,seat_guide,photo_guide,'/tools/','/','/etsy-product-photography/','/shopify-product-photography/']:
+for path in [invoice_url,seat_url,photo_url,seat_guide,photo_guide,'/tools/','/','/etsy-product-photography/','/shopify-product-photography/']:
  if path in paths: modifications[path]=max('2026-12-31',modifications.get(path,''))
 (root/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+domain+path+'</loc>'+('<lastmod>'+modifications[path]+'</lastmod>' if path in modifications else '')+'</url>' for path in paths)+'</urlset>')
 (root/'rss.xml').write_text('<rss version="2.0"><channel><title>Promptmakers</title><link>'+domain+'/</link><description>Practical AI guides</description>'+''.join('<item><title>'+esc(p['title'])+'</title><link>'+domain+p['url']+'</link><guid>'+domain+p['url']+'</guid><description>'+esc(p['description'])+'</description><pubDate>'+email.utils.formatdate(datetime.datetime.fromisoformat(p['date']+'T08:00:00+00:00').timestamp(),usegmt=True)+'</pubDate></item>' for p in posts)+'</channel></rss>')
