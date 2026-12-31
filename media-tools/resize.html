@@ -1,13 +1,13 @@
 <div class="pmkit" id="sizekit" data-mode="resize">
 <a class="crumb" href="/tools/">← Free tools</a>
-<h1>Free image resizer <em>by pixel size</em></h1>
-<p class="introcopy">Resize a photo to an exact width and height. Preview the crop, keep the whole image with borders or lock the original proportions. Free, with no sign-in, upload or watermark.</p>
+<h1>Resize images <em>for Etsy and more</em></h1>
+<p class="introcopy">Choose the Etsy listing preset or enter your own dimensions. Compare the crop with the full photo before saving. Free, with no upload, sign-in or watermark.</p>
 <div class="work"><section>
 <h2>1. Choose a file</h2>
 <label class="drop" id="sdrop">Drop your file here or browse<input id="spick" type="file" accept="image/jpeg,image/png,image/webp"></label>
 <div class="acts"><button id="sdemo">Try a sample</button><button id="sreset">Clear file</button></div>
 <p class="note" id="sfile">One still JPG, PNG or WebP · up to 20 MB and 32 megapixels.</p>
-<div id="settings"><label>Quick sizes<select id="spreset"><option value="">Custom dimensions</option><option value="1080x1080">Square post · 1080 × 1080</option><option value="1080x1350">Portrait post · 1080 × 1350</option><option value="1080x1920">Vertical story · 1080 × 1920</option><option value="1280x720">Video thumbnail · 1280 × 720</option><option value="2000x2000">Product image · 2000 × 2000</option><option value="1200x630">Link preview · 1200 × 630</option></select></label>
+<div id="settings"><label>Quick sizes<select id="spreset"><option value="">Custom dimensions</option><option value="2800x2100">Etsy listing · 2800 × 2100 (4:3)</option><option value="1080x1080">Square post · 1080 × 1080</option><option value="1080x1350">Portrait post · 1080 × 1350</option><option value="1080x1920">Vertical story · 1080 × 1920</option><option value="1280x720">Video thumbnail · 1280 × 720</option><option value="2000x2000">Product image · 2000 × 2000</option><option value="1200x630">Link preview · 1200 × 630</option></select></label>
 <div class="pairing"><label>Width (px)<input id="sw" type="number" value="1080" min="1" max="6000" required></label><label>Height (px)<input id="sh" type="number" value="1080" min="1" max="6000" required></label></div>
 <label class="inline"><input type="checkbox" id="slock" checked>Lock original proportions</label>
 <label>Fit image<select id="sfit"><option value="pad">Fit entire photo · add borders</option><option value="crop">Fill frame · crop edges</option></select></label>
@@ -21,7 +21,7 @@
 <div class="acts" id="sdone" hidden><a class="save" id="ssave" download>Download</a><a target="_blank" rel="noopener" id="sopen">Open result ↗</a></div>
 <p class="note">The preview shows the full output frame at a smaller scale. Check the saved dimensions before uploading.</p>
 </section></div>
-<div class="read"><h2>How do I resize without stretching?</h2><p>Keep proportions locked and enter one dimension. The other is calculated from your original. To fit an exact frame, choose a preset or unlock proportions. Fit adds borders, while Fill crops excess edges.</p>
+<div class="read"><h2>How should I frame an Etsy listing photo?</h2><p>Try the 4:3 preset as a starting point. Keep the product near the centre and leave room around handles, labels and edges. If the crop cuts off detail, choose Fit entire photo. Use the original file when possible. Enlarging a thumbnail cannot restore detail.</p><h2>How do I resize without stretching?</h2><p>Keep proportions locked and enter one dimension. The other is calculated from your original. To fit an exact frame, choose a preset or unlock proportions. Fit adds borders, while Fill crops excess edges.</p>
 <h2>How can I keep a product label visible?</h2><p>Choose Fit entire photo to keep all edges. For a full-bleed thumbnail, switch to Fill and change the crop focus. Enlarging a small original cannot restore missing detail.</p>
 <h2>Do I need a smaller file or fewer pixels?</h2><p>If a form asks for a maximum file size, use the <a href="/tools/image-compressor/">image compressor</a>. For a width and height requirement, use this resizer. Animated files produce one still frame.</p>
 <p><a href="/etsy-product-photography/">Etsy photo guide</a> · <a href="/shopify-product-photography/">Shopify product photos</a></p>

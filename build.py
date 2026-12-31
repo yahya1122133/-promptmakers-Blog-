@@ -133,10 +133,18 @@ def write(url,title,desc,body,p=None):
  elif url in directory.paths:
   body+=directory.related(url)
  if url==seat_guide:
-  body=body.replace('</article>','<p>Planning for more than one person? Use the '+seat_link+' to compare monthly and annual totals.</p></article>',1)
+  cta='<p><a class="btn" style="white-space:normal;max-width:100%;box-sizing:border-box" href="'+seat_url+'">Calculate your ChatGPT Business costs — Free →</a></p>'
+  match=re.search(r'<p>[^<]*<a [^>]*>ChatGPT Business Standard</a>.*?</p>',body)
+  pos=match.end() if match else body.find('</h1>')+5
+  body=body[:pos]+cta+body[pos:]
  if url==photo_guide or url in ('/etsy-product-photography/','/shopify-product-photography/'):
-  promo='<p><a href="'+compress_url+'">Compress product photos to an upload limit</a> or budget for the shots you can actually use with the '+photo_link+'.</p>'
-  body=body.replace('</article>',promo+'</article>',1) if '</article>' in body else body+promo
+  if url==photo_guide:
+   promo='<p><a class="btn" href="'+photo_url+'">Calculate your cost per usable photo →</a></p>'
+  elif url.startswith('/etsy'):
+   promo='<p><a href="'+resize_url+'">Resize a photo for your Etsy listing</a> or <a href="'+compress_url+'">compress a batch of product photos</a>.</p>'
+  else:
+   promo='<p><a href="'+photo_url+'">Calculate Shopify photography costs</a> or <a href="'+compress_url+'">compress product images without uploading</a>.</p>'
+  body=body.replace('<h2>',promo+'<h2>',1) if '<h2>' in body else body+promo
  if url=='/':
   body=body.replace('<h2 id="tools">','<p><strong>Image &amp; print tools</strong> · '+media_links+'</p><p><strong>PDF tools</strong> · '+pdf_links+'</p><p><strong>Business tools</strong> · '+invoice_link+' · '+seat_link+' · '+photo_link+'</p><h2 id="tools">',1)
  full=domain+url
@@ -201,20 +209,20 @@ shutil.copyfile(kit/'size-tools.js',assets/'size-tools-2.js')
 def size_tool(name):
  lib='<script src="/assets/pdf-lib-1.17.1.min.js"></script>' if name=='shrink' else ''
  return '<style>'+(kit/'tools.css').read_text()+'</style>'+(kit/(name+'.html')).read_text()+'<noscript>Enable JavaScript to process your file locally.</noscript>'+lib+'<script src="/assets/size-tools-2.js"></script>'
-write(shrink_url,'Free PDF Compressor – Target 200 KB, 500 KB or 1 MB',
- 'Compress a PDF in your browser. Reduce JPEG photos and compare actual file sizes without turning text into pictures. No file uploads or account.',size_tool('shrink'))
-write(resize_url,'Free Image Resizer – Resize JPG, PNG and WebP by Pixels',
- 'Resize images to exact dimensions. Lock proportions, crop or add borders for social posts and product images. No watermark, sign-in or upload.',size_tool('resize'))
+write(shrink_url,'Compress PDF to 1 MB Without Uploading',
+ 'Try a 1 MB target or set a custom limit. Reduce embedded JPEG photos locally and compare file sizes. Text-only PDFs may shrink very little.',size_tool('shrink'))
+write(resize_url,'Free Image Resizer for Etsy Listings and Custom Sizes',
+ 'Resize an Etsy listing photo for free. Preview a 4:3 crop, add borders or set exact pixels. Download a JPG, PNG or WebP without signing up.',size_tool('resize'))
 write(merge_url,'Merge PDF Files Free – Reorder, Rotate and Choose Pages',
  'Combine PDF files in your browser. Reorder documents, select page ranges and rotate pages. No uploads, sign-in or watermark.',pdf_tool('merge'))
-write(jpg_url,'JPG to PDF Converter Free – Combine Photos into One PDF',
- 'Turn JPG, PNG and WebP images into one PDF. Choose A4 or Letter, set margins and rotate photos without cropping. No account or uploads.',pdf_tool('photos'))
-write(qr_url,'Free QR Code Generator with Logo – Static PNG & SVG',
- 'Create a static QR code for a link or text. Add a logo or keep it simple. Download a PNG or SVG with no redirect service, account or watermark.',media_tool('qr'))
-write(compress_url,'Free Image Compressor to 100 KB, 200 KB or 500 KB',
- 'Compress JPG, PNG and WebP images to a custom size limit. Check quality, dimensions and final bytes. Batch process up to ten photos in your browser.',media_tool('compress'))
-write(invoice_url,'Free invoice generator with optional logo | Print or save PDF',
- 'Make an invoice in your browser. Add your logo or leave it off, enter line items, choose a currency and save as PDF. No account or watermark.',
+write(jpg_url,'Convert Multiple Photos to One PDF Free – No Sign-Up',
+ 'Combine up to 15 JPG, PNG or WebP photos in one PDF without uploading. Rotate receipts and choose A4, US Letter or a page fitted to each photo.',pdf_tool('photos'))
+write(qr_url,'Free QR Code Generator With Logo – No Expiry',
+ 'Make a static QR code with an optional logo. Download PNG or SVG without signing up. The code has no expiry date. Keep your linked page online.',media_tool('qr'))
+write(compress_url,'Compress Images to 200 KB Without Uploading',
+ 'Target 100 KB, 200 KB, 500 KB or a custom size for up to 10 images. Compare the original and compressed photo in your browser before downloading.',media_tool('compress'))
+write(invoice_url,'Free UK Invoice Generator With Logo – No Sign-Up',
+ 'Make a GBP invoice with or without your logo. Add line items and print or save as PDF in your browser. No registration or watermark.',
  r"""<style>
 #inv{max-width:940px;margin:38px auto;line-height:1.5}
 #inv h1{font:normal clamp(36px,6vw,68px)/1.03 Georgia,serif;margin:14px 0}
@@ -249,8 +257,8 @@ write(invoice_url,'Free invoice generator with optional logo | Print or save PDF
 </style>
 <section id="inv">
 <a href="/tools/">← Free tools</a>
-<h1>Free invoice generator</h1>
-<p>Create an invoice with or without your logo. No account or watermark. Choose <strong>Save as PDF</strong> in your print window and turn off browser headers and footers for a clean copy.</p>
+<h1>Free UK invoice generator with optional logo</h1>
+<p>Start in GBP or choose another currency. Add your logo or leave it off. No sign-up or watermark. Choose <strong>Save as PDF</strong> in your print window and turn off browser headers and footers for a clean copy.</p>
 <p>The generator keeps your details in this tab. Save your invoice before closing or refreshing. We do not store a copy.</p>
 <div class="sheet" id="editor">
 <h2>Invoice details</h2>
@@ -373,21 +381,21 @@ function reset(){
 el('blankbill').onclick=()=>{if(confirm('Clear all invoice details and the logo?'))reset()}
 reset()
 })()</script>""")
-write(seat_url,'ChatGPT Business seat calculator for monthly and annual costs',
- 'Compare ChatGPT Business Standard and Premium seat costs for 1 to 200 people. Check the annual commitment and personal plans you still pay for.',
- calculator('seats','ChatGPT Business seat calculator',
- 'How much would you pay for one seat, five seats or a mix? Compare monthly payments for the months you need with the cost of a full year. All prices are in US dollars.',
+write(seat_url,'ChatGPT Business Cost Calculator for One Seat or a Team',
+ 'Compare one ChatGPT Business seat on monthly and annual billing. Change the number of months, mix seat types and include separate personal plans.',
+ calculator('seats','ChatGPT Business cost calculator',
+ 'Start with one Standard seat. Change Months needed to see when annual billing saves money, or add seats for a team. Compare monthly payments for the months you need with the cost of a full year. All prices are in US dollars.',
  [('Standard seats',1,0,200,1),('Premium seats',0,0,200,1),('Separate personal plans, total USD/month',0,0,100000,0.01),('Months needed',12,1,12,1)],
  """<h2>What does five Standard seats mean?</h2><p>Five Standard seats give five people access. At $25 per seat, they cost $125 per month. Annual billing costs $1,200 for all five. For an eight-month project, monthly payments total $1,000, saving $200 compared with buying a year.</p>
  <h2>Can I buy one seat?</h2><p>Regular paid signup starts at one paid seat. Standard is $25 monthly or $20 per month billed annually. Premium is $125 monthly or $100 per month billed annually. For either seat type, nine monthly payments cost less than a year. From ten months, annual billing costs less.</p>
  <p>Rates checked 31 December 2026 against <a href="https://help.openai.com/en/articles/8980713-sign-up-for-chatgpt-business">OpenAI’s signup guide</a>. Assumes fixed seat counts. Excludes tax, credits, trials, currency conversion and mid-cycle changes. Check your checkout total.</p>
  <p><a href="/blog/chatgpt-business-one-seat-vs-plus/">Should one person keep Plus or switch to Business?</a></p>"""))
-write(photo_url,'Product photo cost calculator for sellers and creators',
- 'Calculate the cost per approved product photo with editing fees, rejected images and review time. Compare your Etsy, Shopify or social campaign budgets.',
- calculator('photos','Product photo cost calculator',
+write(photo_url,'Product Photography Cost Calculator for Shopify and Etsy',
+ 'Calculate the cost per usable product photo for a Shopify or Etsy listing. Include rejected shots, extra attempts and the time you spend reviewing images.',
+ calculator('photos','Product photography cost calculator',
  'What does a usable photo really cost? Use one project or billing period for every field. Enter only charges outside your fixed fee as paid extras. Replace the example figures with your costs.',
  [('Fixed project or plan cost (£)',12,0,1000000,0.01),('Extra paid attempts, including rejects',6,0,1000000,1),('Price per extra attempt (£)',0.5,0,1000000,0.01),('Total review time (minutes)',30,0,1000000,1),('Value of your time (£/hour)',20,0,1000000,0.01),('Approved images',10,0,1000000,1)],
- """<h2>Why count approved images?</h2><p>A £12 plan plus six 50p extras costs £15. Half an hour of checks at £20 an hour adds £10. That makes £2.50 each for ten approved images, or £5 each if only five pass.</p>
+ """<h2>What does a Shopify listing cost to photograph?</h2><p>A £12 plan plus six 50p extras costs £15. Half an hour of checks at £20 an hour adds £10. That makes £2.50 each for ten approved images, or £5 each if only five pass. If a listing needs four usable photos at £2.50 each, budget £10 for that listing.</p>
  <h2>What should count as approved?</h2><ul><li><a href="/etsy-product-photography/">Etsy sellers</a> can check the thumbnail crop and handmade details.</li><li><a href="/shopify-product-photography/">Shopify shops</a> can match each image to its colour variant.</li><li>Creators can count only images that fit the final social crop and leave room for text.</li></ul>
  <p>Compare the same brief twice. Include unused credits in the fixed fee and count review time for rejected work too.</p>
  <p><a href="/blog/ai-product-photo-pricing-subscription-vs-pay-per-image/">Compare subscriptions with pay-per-image pricing</a></p>
