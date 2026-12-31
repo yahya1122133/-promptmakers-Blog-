@@ -106,6 +106,16 @@ hero+=sellers.promo+'<p><a href="/zh-cn/" lang="zh-CN">中文商品摄影提示�
 sellers.generate(write)
 prompt_tools.generate(write)
 form='''<form name="newsletter" method="POST" data-netlify="true" action="/thank-you.html"><h2>Join the Promptmakers mailing list</h2><p class="signup-note">Sign up for new guides and updates. See how we use your email in our privacy policy.</p><input type="hidden" name="form-name" value="newsletter"><label for="newsletter-email">Email address</label><input id="newsletter-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com"> <button class="btn">Subscribe</button> <a href="/privacy/">Privacy policy</a></form>'''
+# Optional hosted double opt-in. The public form link is the only setting.
+import os
+newsletter_url = os.environ.get('PM_BREVO_FORM_URL', 'https://2bd8e13a.sibforms.com/serve/MUIFACDLf39gyvvrfUAmUtIz7Sw5yOpnkgoSGM6hMHLtp03W1DSweChjuQGJ7jiADXWr6CaDD_zg0h5AXhtfk3SAW_o-ABlGWJn8TPVvoeln7pR-3F3Qv_aGlCZe0ljgg4zP4kfvxJME0scBeMjRzypb-9wKRvErwkFH5OUzDUFqKyJTSY6MMjnH1tGlNC6Zzjk2WQlT7-lgQEQ8yQ==').strip()
+if newsletter_url:
+    if not re.fullmatch(r'https://(?:[a-z0-9-]+\.)*sibforms\.com/serve/[a-zA-Z0-9_=-]+', newsletter_url):
+        raise ValueError('Expected a Brevo hosted signup form URL')
+    form = f'''<section aria-labelledby="newsletter-title" style="margin:2rem 0;padding:1.6rem;border:1px solid #89a99b;border-radius:18px">
+    <h2 id="newsletter-title">Get new guides by email</h2>
+    <p>Get a roundup of new Promptmakers guides up to once a week. Confirm your email after signing up. Unsubscribe in any issue.</p>
+    <a class="btn" href="{esc(newsletter_url, quote=True)}">Subscribe via Brevo</a> <a href="/privacy/">Privacy policy</a></section>'''
 for url in ['/','/blog/']:
  write(url,'Free AI Prompt Generators, Templates and Guides' if url=='/' else 'All prompting guides','Build prompts for ChatGPT, AI video and product photography. Copy free templates and follow step-by-step examples for work and creative projects.' if url=='/' else 'Copy practical prompts for business, writing and automation. Compare AI tools and learn from worked examples.',(hero+'<h2 id="library">Latest guides</h2>' if url=='/' else '<h1>All guides</h1>')+filters+grid(posts)+form)
 for tag,name in [('prompt-engineering','Prompt engineering'),('chatgpt','ChatGPT'),('ai-tools','AI tools')]:
