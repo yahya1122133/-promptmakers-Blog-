@@ -5,6 +5,16 @@ root=Path('public')
 if root.exists(): shutil.rmtree(root)
 shutil.copytree('dist',root)
 domain='https://blog.promptmakers.app'
+# These three legacy pages are copied from dist rather than rendered by write().
+for legacy in ('about', 'contact', 'privacy'):
+ page_file=root/legacy/'index.html'
+ content=page_file.read_text()
+ for dest in ('blog','about','contact','privacy','resources','blog/category/prompt-engineering','blog/category/chatgpt','blog/category/ai-tools'):
+  content=content.replace(f'href="/{dest}"',f'href="/{dest}/"')
+ content=content.replace(f'href="{domain}/privacy"',f'href="{domain}/privacy/"')
+ content=content.replace('href="https://promptmakers.app/guide/ai-prompt-engineering"','href="/topics/prompt-engineering/"')
+ page_file.write_text(content)
+
 old=json.loads((root/'search-data.json').read_text())
 pics='ai-prompts-hero ai-tools-comparison-2025 chatgpt-business-prompts ai-agents-guide advanced-prompt-techniques ai-prompts-hero prompt-engineering-basics clear-framework prompt-templates ai-model-comparison'.split()
 import prompt_tools
@@ -154,7 +164,7 @@ def write(url,title,desc,body,p=None):
   schema.update(author={'@type':'Organization','name':'Promptmakers','url':domain+'/authors/'},mainEntityOfPage=full,articleSection=p['topic'])
   schema['breadcrumb']={'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i,'name':name,'item':domain+path} for i,(name,path) in enumerate([('Home','/'),('Guides','/blog/'),(title,url)],1)]}
   schema.update(datePublished=p['date'],dateModified=p['updated'],publisher={'@type':'Organization','name':'Promptmakers'})
- page=f'''<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Promptmakers</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{full}"><meta property="og:title" content="{esc(title)}"><meta property="og:image" content="{image}"><meta property="og:url" content="{full}"><meta property="og:description" content="{esc(desc)}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" type="image/png" href="/pm-tab.png"><link rel="apple-touch-icon" href="/pm-eight.png"><meta name="theme-color" content="#153e31"><script type="application/ld+json">{json.dumps(schema).replace('<',r'LESSSIGN')}</script><style>{page_css}</style>{'' if url in private_tools else analytics}<body>{directory.navigation(url,nav)}<main>{newsletter_notice if url=='/' else ''}{body}</main>{foot}<script>{'' if url in private_tools else js}</script></body></html>'''
+ page=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Promptmakers</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{full}"><meta property="og:title" content="{esc(title)}"><meta property="og:image" content="{image}"><meta property="og:url" content="{full}"><meta property="og:description" content="{esc(desc)}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" type="image/png" href="/pm-tab.png"><link rel="apple-touch-icon" href="/pm-eight.png"><meta name="theme-color" content="#153e31"><script type="application/ld+json">{json.dumps(schema).replace('<',r'LESSSIGN')}</script><style>{page_css}</style>{'' if url in private_tools else analytics}</head><body>{directory.navigation(url,nav)}<main>{newsletter_notice if url=='/' else ''}{body}</main>{foot}<script>{'' if url in private_tools else js}</script></body></html>'''
  dest=root/url.strip('/')
  dest.mkdir(exist_ok=True,parents=True)
  (dest/'index.html').write_text(page)
