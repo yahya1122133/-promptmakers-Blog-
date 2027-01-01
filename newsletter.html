@@ -1,0 +1,103 @@
+<style>
+.weekly{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(22px,4vw,64px);margin:40px 0 12px;padding:clamp(22px,3.1vw,40px);background:#e6f1e7;border:1px solid #c8dccc;border-radius:22px;color:#153c30}
+.weekly small{display:flex;align-items:center;gap:9px;color:#215c44;letter-spacing:1.2px}
+.weekly h2{margin:12px 0 10px;font-size:clamp(30px,3.1vw,40px);text-wrap:balance}
+.weekly p{margin:0;font-size:16px;line-height:1.5}
+.weekly form{padding:0}
+.weekly label{display:block;font-weight:650;font-size:15px;margin-bottom:6px}
+.weekly .signup-actions{display:flex;gap:9px}
+.weekly input[type=email]{min-width:0;flex:1;width:100%;background:white;border:1px solid #829e8e;border-radius:12px;padding:12px 15px;font:16px/1.5 system-ui;color:#142d25;margin:0}
+.weekly input::placeholder{color:#606e68}
+.weekly .btn{background:#164c38;color:white;padding:12px 22px;min-height:50px}
+.weekly .btn:hover{background:#0c3728}
+.weekly .btn:disabled{opacity:.75;cursor:wait}
+.weekly .signup-note{font-size:14px;color:#415e50;margin-top:10px}
+.weekly .signup-error{color:#892e21;margin-top:10px;font-weight:600;font-size:15px}
+.weekly .signup-retry{border:0;background:none;padding:6px 0;color:#174e39;text-decoration:underline;text-underline-offset:4px}
+.weekly .signup-success{display:block;font-size:20px;letter-spacing:-.02em;margin-bottom:5px}
+@media(max-width:900px){.weekly{grid-template-columns:1fr;gap:18px}}
+@media(max-width:510px){.weekly .signup-actions{display:grid;grid-template-columns:1fr}.weekly p{font-size:15px}.weekly .signup-note{font-size:14px}}
+</style>
+<section class="weekly" id="newsletter" aria-labelledby="newsletter-title">
+  <div>
+    <small><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Promptmakers Weekly</small>
+    <h2 id="newsletter-title">Get new guides by email</h2>
+    <p>Get AI prompts, product photography tips and new guides up to once a week.</p>
+  </div>
+  <div>
+    <form method="post" action="{{BREVO_URL}}" id="weekly-form" aria-labelledby="newsletter-title">
+      <label for="newsletter-email">Email address</label>
+      <div class="signup-actions">
+        <input id="newsletter-email" type="email" name="EMAIL" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com" aria-describedby="weekly-note" autocapitalize="none" spellcheck="false" required>
+        <button type="submit" class="btn">Subscribe</button>
+      </div>
+      <input type="text" name="email_address_check" hidden tabindex="-1" autocomplete="off" value="">
+      <input type="hidden" name="locale" value="en">
+      <p class="signup-error" role="alert" hidden>We couldn’t confirm your request. Check your inbox or <a href="{{BREVO_URL}}">try the signup form on Brevo</a>.</p>
+    </form>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <div id="weekly-sent" hidden>
+        <strong class="signup-success" tabindex="-1">Check your inbox</strong>
+        <p>Click the confirmation link to join Promptmakers Weekly. If you can’t find it, check your spam folder.</p>
+        <button class="signup-retry" type="button">Use a different email</button>
+      </div>
+    </div>
+    <p class="signup-note" id="weekly-note">Confirm by email. Unsubscribe anytime. <a href="/privacy/">Privacy policy</a></p>
+  </div>
+</section>
+<script>
+(() => {
+  const form = document.getElementById('weekly-form')
+  const email = form.elements.EMAIL
+  const submit = form.querySelector('button[type=submit]')
+  const error = form.querySelector('[role=alert]')
+  const sent = document.getElementById('weekly-sent')
+  if (!window.fetch || !window.AbortController || !window.FormData) return
+
+  email.oninput = () => {
+    email.setCustomValidity('')
+    error.hidden = true
+  }
+  form.addEventListener('submit', async event => {
+    event.preventDefault()
+    if (submit.disabled || form.hidden || form.elements.email_address_check.value) return
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value)) {
+      email.setCustomValidity('Enter a complete email address, such as you@example.com.')
+      email.reportValidity()
+      return
+    }
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 18000)
+    error.hidden = true
+    submit.disabled = true
+    email.readOnly = true
+    submit.textContent = 'Sending…'
+    try {
+      // Brevo's subscription form accepts multipart POSTs. Never put email in the URL.
+      const response = await fetch(form.action + '?isAjax=1', {
+        method: 'POST', body: new FormData(form), credentials: 'omit',
+        referrerPolicy: 'strict-origin', redirect: 'error', signal: controller.signal
+      })
+      if (!response.ok || (await response.json()).success !== true) {
+        throw new Error('Signup not acknowledged')
+      }
+      form.reset()
+      form.hidden = true
+      sent.hidden = false
+      sent.querySelector('strong').focus()
+    } catch {
+      error.hidden = false
+    } finally {
+      clearTimeout(timer)
+      submit.disabled = false
+      email.readOnly = false
+      submit.textContent = 'Subscribe'
+    }
+  })
+  sent.querySelector('button').onclick = () => {
+    sent.hidden = true
+    form.hidden = false
+    email.focus()
+  }
+})()
+</script>
