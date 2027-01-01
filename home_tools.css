@@ -1,0 +1,79 @@
+/* Homepage only. Keep the prompt generator jump target below the utilities. */
+.hero{margin-bottom:0}
+.home-tools{display:flow-root}
+.home-tools .ht:first-child{margin-top:32px}
+.home-tools .ht:last-child{margin-bottom:22px}
+.ht{margin:36px 0 30px;color:#142d25}
+.ht h2{margin:0;scroll-margin-top:16px}
+.ht-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ht-top a{display:inline-flex;align-items:center;gap:8px;font-size:15px;min-height:44px;color:#19533f;font-weight:650;text-decoration:none}
+.ht-top a:hover{text-decoration:underline}
+.ht-grid{margin-top:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ht-blue{--tone:#1b5c9d;--wash:#e4f1ff}
+.ht-coral{--tone:#b73e2e;--wash:#ffe9e2}
+.ht-mint{--tone:#126044;--wash:#dbf4e5}
+.ht-violet{--tone:#663ca2;--wash:#f0eaff}
+.ht-panel{background:#fff;border:1px solid #d9e1d8;border-radius:19px;box-shadow:0 6px 18px #14382a06;min-width:0;padding:20px 20px 8px}
+.ht-panel h3{letter-spacing:-.035em;margin:0 0 6px;font-size:21px;line-height:1.24}
+.ht-row,.ht-prompt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;text-decoration:none;color:inherit;transition:background-color .15s,border-color .15s}
+.ht-row{position:relative;padding:12px 8px;margin:0 -8px;border-radius:12px}
+.ht-row+.ht-row::before{content:"";position:absolute;inset:0 8px auto 8px;height:1px;background:#e8eee8}
+.ht-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:var(--wash);color:var(--tone)}
+.ht-copy{display:grid;gap:3px;overflow-wrap:anywhere}
+.ht-copy strong,.ht-short{font-size:16px;line-height:1.25;letter-spacing:-.018em;font-weight:650}
+.ht-copy span{font-size:13.5px;line-height:1.35;color:#51645d}
+.ht-short{display:none}
+.ht-arr{color:#688075;transition:transform .16s}
+.ht-row:hover,.ht-row:focus-visible,.ht-prompt:hover,.ht-prompt:focus-visible{background:#f5f8f4}
+.ht-row:hover .ht-arr,.ht-row:focus-visible .ht-arr,.ht-top a:hover .ht-arr{transform:translateX(3px);color:#16583d}
+.ht-prompt{align-content:start;padding:21px;row-gap:12px}
+.ht-prompt strong{letter-spacing:-.035em;font-size:21px;line-height:1.2}
+.ht-prompt>span:last-child{grid-column:1/-1;color:#425a50;font-size:15px;line-height:1.48}
+.ht-prompt:hover .ht-arr,.ht-prompt:focus-visible .ht-arr{transform:translate(2px,-2px);color:#16583d}
+@media(max-width:1100px){
+ .ht-grid{gap:10px}
+ .ht-panel{padding:16px 14px 6px}
+ .ht-row,.ht-prompt{gap:9px}
+ .ht-copy strong{font-size:15px}
+ .ht-copy span{font-size:13px}
+ .ht-icon{width:36px;height:36px;border-radius:11px}
+ .ht-icon svg{width:21px;height:21px}
+ .ht-prompt{padding:15px}
+ .ht-prompt strong,.ht-panel h3{font-size:19px}
+}
+
+@media(max-width:840px){
+ .ht{margin:26px 0 24px}
+ .ht-top a{font-size:14px;gap:6px}
+ .ht-grid{grid-template-columns:1fr;gap:12px;margin-top:12px}
+ .ht-panel:not(.ht-prompt){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:14px 6px 10px}
+ .ht-panel h3{grid-column:1/-1;font-size:17px;margin:0 0 5px 10px}
+ .ht-row{display:flex;flex-direction:column;gap:7px;align-items:center;margin:0;text-align:center;padding:6px 3px}
+ .ht-row+.ht-row::before{inset:8px auto 8px 0;height:auto;width:1px}
+ .ht-row .ht-arr,.ht-copy{display:none}
+ .ht-short{display:block;font-size:14px;max-width:100%;text-wrap:balance;overflow-wrap:anywhere}
+ .ht-icon{width:40px;height:40px;border-radius:12px}
+ .ht-prompt{grid-template-columns:auto minmax(0,1fr) auto;row-gap:4px;column-gap:12px}
+ .ht-prompt .ht-icon{grid-row:1/3;align-self:start}
+ .ht-prompt .ht-arr{grid-column:3;grid-row:1/3}
+ .ht-prompt>span:last-child{grid-column:2;line-height:1.4;font-size:14px}
+ .ht-prompt strong{font-size:17px}
+}
+@media(max-width:440px){
+ .ht-short{max-width:9ch;font-size:13px}
+ .ht-top a{font-size:13px}
+ .ht-violet h2{font-size:clamp(25px,7.15vw,31px)}
+}
+@media(max-width:355px){.ht-short{font-size:12px}.ht-top a{gap:3px}}
+@media(min-width:841px){
+ .ht-panel:not(.ht-prompt){display:grid;grid-template-rows:auto repeat(3,1fr)}
+ @supports(grid-template-rows:subgrid){
+  .ht-panel:not(.ht-prompt){grid-row:span 4;grid-template-rows:subgrid;row-gap:0}
+  .ht:not(.ht-violet) .ht-grid{row-gap:0}
+ }
+}
+@media(min-width:841px) and (max-width:1080px){
+ .ht-row .ht-arr{display:none}
+ .ht-row{grid-template-columns:auto minmax(0,1fr)}
+ .ht-copy strong{font-size:14px}
+}

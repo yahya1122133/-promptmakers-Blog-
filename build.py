@@ -9,6 +9,7 @@ old=json.loads((root/'search-data.json').read_text())
 pics='ai-prompts-hero ai-tools-comparison-2025 chatgpt-business-prompts ai-agents-guide advanced-prompt-techniques ai-prompts-hero prompt-engineering-basics clear-framework prompt-templates ai-model-comparison'.split()
 import prompt_tools
 import directory
+import home_tools
 (root/'assets').mkdir(parents=True,exist_ok=True)
 shutil.copyfile('directory.js',root/'assets/directory-v1.js')
 featured={
@@ -70,18 +71,13 @@ compress_url='/tools/image-compressor/'
 merge_url='/tools/merge-pdf/'
 jpg_url='/tools/jpg-to-pdf/'
 shrink_url='/tools/compress-pdf/'
-pdf_links='<a href="'+merge_url+'">Merge PDF files</a> · <a href="'+jpg_url+'">JPG to PDF</a> · <a href="'+shrink_url+'">Compress PDF</a>'
 resize_url='/tools/image-resizer/'
 private_tools=(shrink_url,resize_url,merge_url,jpg_url,qr_url,compress_url,'/tools/free-invoice-generator/')
-media_links='<a href="'+qr_url+'">QR code generator</a> · <a href="'+compress_url+'">Image compressor</a> · <a href="'+resize_url+'">Image resizer</a>'
 invoice_url='/tools/free-invoice-generator/'
-invoice_link='<a href="'+invoice_url+'">Free invoice generator</a>'
 seat_url='/tools/chatgpt-business-seat-calculator/'
 photo_url='/tools/product-photo-cost-calculator/'
 seat_guide='/blog/chatgpt-business-one-seat-vs-plus/'
 photo_guide='/blog/ai-product-photo-pricing-subscription-vs-pay-per-image/'
-seat_link='<a href="'+seat_url+'">ChatGPT Business seat calculator</a>'
-photo_link='<a href="'+photo_url+'">Product photo cost calculator</a>'
 calc_style="""<style>
 #cost-box{padding:clamp(15px,4vw,32px);background:#e3efe5;color:#132e28;border-radius:22px;margin:24px 0}
 #cost-box .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
@@ -145,8 +141,7 @@ def write(url,title,desc,body,p=None):
   else:
    promo='<p><a href="'+photo_url+'">Calculate Shopify photography costs</a> or <a href="'+compress_url+'">compress product images without uploading</a>.</p>'
   body=body.replace('<h2>',promo+'<h2>',1) if '<h2>' in body else body+promo
- if url=='/':
-  body=body.replace('<h2 id="tools">','<p><strong>Image &amp; print tools</strong> · '+media_links+'</p><p><strong>PDF tools</strong> · '+pdf_links+'</p><p><strong>Business tools</strong> · '+invoice_link+' · '+seat_link+' · '+photo_link+'</p><h2 id="tools">',1)
+ page_css=css+home_tools.style if url=='/' else css
  full=domain+url
  image=domain+(p or posts[0])['pic']
  if url==sellers.gallery or url.endswith('-product-photography/'):image=domain+'/images/products.webp'
@@ -158,7 +153,7 @@ def write(url,title,desc,body,p=None):
   schema.update(author={'@type':'Organization','name':'Promptmakers','url':domain+'/authors/'},mainEntityOfPage=full,articleSection=p['topic'])
   schema['breadcrumb']={'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i,'name':name,'item':domain+path} for i,(name,path) in enumerate([('Home','/'),('Guides','/blog/'),(title,url)],1)]}
   schema.update(datePublished=p['date'],dateModified=p['updated'],publisher={'@type':'Organization','name':'Promptmakers'})
- page=f'''<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Promptmakers</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{full}"><meta property="og:title" content="{esc(title)}"><meta property="og:image" content="{image}"><meta property="og:url" content="{full}"><meta property="og:description" content="{esc(desc)}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" type="image/png" href="/pm-tab.png"><link rel="apple-touch-icon" href="/pm-eight.png"><meta name="theme-color" content="#153e31"><script type="application/ld+json">{json.dumps(schema).replace('<',r'LESSSIGN')}</script><style>{css}</style>{'' if url in private_tools else analytics}<body>{directory.navigation(url,nav)}<main>{newsletter_notice if url=='/' else ''}{body}</main>{foot}<script>{'' if url in private_tools else js}</script></body></html>'''
+ page=f'''<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Promptmakers</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{full}"><meta property="og:title" content="{esc(title)}"><meta property="og:image" content="{image}"><meta property="og:url" content="{full}"><meta property="og:description" content="{esc(desc)}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" type="image/png" href="/pm-tab.png"><link rel="apple-touch-icon" href="/pm-eight.png"><meta name="theme-color" content="#153e31"><script type="application/ld+json">{json.dumps(schema).replace('<',r'LESSSIGN')}</script><style>{page_css}</style>{'' if url in private_tools else analytics}<body>{directory.navigation(url,nav)}<main>{newsletter_notice if url=='/' else ''}{body}</main>{foot}<script>{'' if url in private_tools else js}</script></body></html>'''
  dest=root/url.strip('/')
  dest.mkdir(exist_ok=True,parents=True)
  (dest/'index.html').write_text(page)
@@ -187,7 +182,7 @@ for i,p in enumerate(posts):
  write(p['url'],p['title'],p['description'],body,p)
 filters='<div class="row">'+''.join(f'<button data-filter="{t}">{t}</button>' for t in ['All',*sorted(set(p['topic'] for p in posts))])+'<input id="query" type="search" aria-label="Search guides" placeholder="Search guides…"></div><p id="empty" hidden>No matches. Try All or a shorter search.</p>'
 hero='''<div class="hero"><div><small>Free tools and field guides</small><h1>AI prompts for<br><em>real tasks.</em></h1><p>Build a ChatGPT prompt, plan a video shot or set up a product photo. Start with an editable example and copy the result for free.</p><div class="hero-ctas"><a class="btn" href="#tools">Choose a prompt generator ↓</a><a class="btn hero-alt" data-placement="hero" href="https://promptmakers.app/studio?via=blog">Create product images ↗</a></div></div><div class="feature"><small>Featured prompt · Business</small><p>Turn [job notes] into a friendly customer text under 65 words. Start with the result. Separate completed work from next steps. Leave out tentative dates and list them privately for me to check.</p><button data-copy>Copy prompt</button> &nbsp; <a href="/blog/site-visit-customer-update/">See example →</a></div></div>'''
-hero+='<h2 id="tools">Free AI prompt generators</h2>'+prompt_tools.cards()+'<p>Prefer a ready-made example? Browse the <a href="/resources/templates/">prompt library</a> or <a href="/topics/prompt-engineering/">learn prompt engineering</a>.</p>'
+hero+=home_tools.render()+'<p>Prefer a ready-made example? Browse the <a href="/resources/templates/">prompt library</a> or <a href="/topics/prompt-engineering/">learn prompt engineering</a>.</p>'
 hero+=sellers.promo+'<p><a href="/zh-cn/" lang="zh-CN">中文商品摄影提示词</a></p>'
 sellers.generate(write)
 prompt_tools.generate(write)
