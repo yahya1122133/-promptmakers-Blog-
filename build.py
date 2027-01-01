@@ -13,6 +13,7 @@ import home_tools
 (root/'assets').mkdir(parents=True,exist_ok=True)
 shutil.copyfile('directory.js',root/'assets/directory-v1.js')
 featured={
+ 'chatgpt-business-vs-pro':('pro-business-20270101','Choose Pro for more individual research capacity or Business for a managed workspace. Seats give people access, not a larger personal allowance.'),
  'ai-product-photo-pricing-subscription-vs-pay-per-image':('teapot31','Coral teapot, three photo proofs with one marked as approved, and a mint calculator on a plum surface'),
  'shopify-variant-images-wrong-colour-csv':('hats30','Forest green and lemon yellow knitted hats beside their matching product photos on a blue surface'),
  'etsy-listing-video-ideas-shot-list':('pouch29','Phone on a tripod filming an orange corduroy pencil case with three pencils against a lilac backdrop'),
@@ -171,6 +172,16 @@ for i,p in enumerate(posts):
  related=sorted([x for x in posts if x!=p],key=lambda x:x['topic']!=p['topic'])[:3]
  body=f'''<article><a href="/">Home</a> / <a href="/tools/">Tools</a> · <a href="/blog/">Guides</a> / {esc(p["topic"])}<h1>{esc(p['title'])}</h1><small>By <a href="/authors/">Promptmakers</a> · Updated {p['updated']}</small><hr>{''.join(map(render,p['body']))}<a class="btn" href="https://promptmakers.app/studio?via=blog">Try your prompt in Promptmakers ↗</a></article><h2>Read next</h2>'''+grid(related)
  tool=prompt_tools.tools[2 if 'product-photo' in p['url'] else 1 if 'mastering-prompt' in p['url'] else 0]
+ if p['url']=='/blog/chatgpt-business-vs-pro/':
+  lines=[s for s in p['body'] if s.startswith('| ')]
+  assert len(lines)==7
+  fields=[[esc(v.strip()) for v in s.strip('|').split('|')] for s in lines]
+  assert all(len(row)==3 for row in fields)
+  headings=''.join(f'<th scope="col">{v}</th>' for v in fields[0])
+  rows=''.join(f'<tr><th scope="row">{name}</th><td>{price}</td><td>{usage}</td></tr>' for name,price,usage in fields[2:])
+  table=f"""<style>.plancompare{{border-collapse:collapse;width:100%;font:inherit;font-size:clamp(.88rem,2vw,1rem);line-height:1.5}}.plancompare :is(th,td){{text-align:left;padding:.65em;border-bottom:1px solid #b4cfc2;vertical-align:top;overflow-wrap:anywhere}}.plancompare thead{{background:#153e31;color:white}}.plancompare caption{{text-align:left;padding:.5em 0;font-weight:bold}}.plancompare tbody tr:nth-child(even){{background:#edf5ef;color:#153e31}}</style><div role="region" aria-label="Plan comparison" tabindex="0" style="overflow-x:auto"><table class="plancompare"><caption>Price and usage per person · 1 January 2027</caption><thead><tr>{headings}</tr></thead><tbody>{rows}</tbody></table></div>"""
+  body=body.replace(''.join(map(render,lines)),table,1)
+  assert 'class="plancompare"' in body
  if p['alt']:
   figure=f'<img src="{p["pic"]}" alt="{esc(p["alt"])}" width="1200" height="540" style="display:block;width:100%;height:auto;border-radius:16px;margin:18px 0">'
   body=body.replace('<hr>',figure,1)
